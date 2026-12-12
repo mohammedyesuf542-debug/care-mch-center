@@ -1,7 +1,7 @@
 const doctors = [
   {
     id: 'demo-doctor-maternal', displayOrder: 1,
-    nameEn: 'Dr. Selam Tesfaye', nameAm: 'ዶ/ር ሰላም ተስፋዬ',
+    nameEn: 'Dr. X', nameAm: 'ዶ/ር ኤክስ',
     roleEn: 'Obstetrician & Gynecologist', roleAm: 'የጽንስና ማህፀን ሐኪም',
     specialtyEn: 'Pregnancy & maternal care', specialtyAm: 'የእርግዝናና የእናቶች እንክብካቤ',
     bioEn: 'Focuses on antenatal follow-up, birth planning, and the transition to postnatal care. Consultations make time to discuss your questions and care preferences.',
@@ -9,7 +9,7 @@ const doctors = [
   },
   {
     id: 'demo-doctor-pediatric', displayOrder: 2,
-    nameEn: 'Dr. Hana Bekele', nameAm: 'ዶ/ር ሐና በቀለ',
+    nameEn: 'Dr. Y', nameAm: 'ዶ/ር ዋይ',
     roleEn: 'Pediatrician', roleAm: 'የሕፃናት ሐኪም',
     specialtyEn: 'Newborn & child health', specialtyAm: 'የአራሶችና የሕፃናት ጤና',
     bioEn: 'Supports families with well-baby visits, growth and developmental reviews, and questions about routine childhood immunizations.',
@@ -17,7 +17,7 @@ const doctors = [
   },
   {
     id: 'demo-doctor-family', displayOrder: 3,
-    nameEn: 'Meron Tadesse', nameAm: 'ሜሮን ታደሰ',
+    nameEn: 'Z', nameAm: 'ዜድ',
     roleEn: 'Midwife', roleAm: 'አዋላጅ ባለሙያ',
     specialtyEn: 'Postnatal & family support', specialtyAm: 'የድኅረ ወሊድና የቤተሰብ ድጋፍ',
     bioEn: 'Helps families prepare for birth and adjust after delivery, with practical support around newborn care and feeding.',
@@ -50,6 +50,14 @@ const facilities = [
 ]
 
 export async function seedDirectory(tx) {
+  const oldNames = [["Dr. Selam Tesfaye","ዶ/ር ሰላም ተስፋዬ"],["Dr. Hana Bekele","ዶ/ር ሐና በቀለ"],["Meron Tadesse","ሜሮን ታደሰ"]]
+  for (const [index, [nameEn, nameAm]] of oldNames.entries()) {
+    const doctor = doctors[index]
+    await tx.doctor.updateMany({
+      where: { id: doctor.id, nameEn, nameAm },
+      data: { nameEn: doctor.nameEn, nameAm: doctor.nameAm }
+    })
+  }
   for (const [model, entries] of [[tx.doctor, doctors], [tx.facility, facilities]]) {
     for (const entry of entries) {
       await model.upsert({ where: { id: entry.id }, update: {}, create: entry })

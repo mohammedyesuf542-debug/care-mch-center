@@ -9,7 +9,7 @@ import { rateLimit } from 'express-rate-limit'
 import { fileURLToPath } from 'node:url'
 import { extname } from 'node:path'
 import { databaseProvider, enforceHttps, origins } from './config.js'
-import { appointmentInput, serviceInput, statusInput, statuses, tipInput } from './validation.js'
+import { appointmentDate, appointmentInput, serviceInput, statusInput, statuses, tipInput } from './validation.js'
 
 const transitions = { PENDING: ['CONFIRMED', 'CANCELLED'], CONFIRMED: ['COMPLETED', 'CANCELLED'] }
 const serviceOrder = [{ displayOrder: 'asc' }, { id: 'asc' }]
@@ -96,9 +96,11 @@ export function createApp(db, { serveFrontend = false, frontendDirectory = built
     res.set('Cache-Control', 'no-store').status(201).json(appointment)
   })
   app.get('/api/appointments', admin, async (req, res) => {
-    const { status, search, page = '1' } = req.query
+    const { status, search, date, seen, page = '1' } = req.query
     const pageNumber = Number(page)
     if ((status && !statuses.includes(status)) || (search !== undefined && (typeof search !== 'string' || search.length > 100)) ||
+      (date !== undefined && date !== '' && !appointmentDate.safeParse(date).success) ||
+      (seen !== undefined && !['', 'seen', 'unseen'].includes(seen)) ||
       !Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 100000) {
       return res.status(400).json({ error: 'Invalid appointment filter.' })
     }
@@ -106,6 +108,8 @@ export function createApp(db, { serveFrontend = false, frontendDirectory = built
     const phone = query?.replace(/[\s().-]/g, '').replace(/^(?:\+251|00251|0)/, '')
     const where = {
       status: status || undefined,
+      preferredDate: date ? new Date(date + 'T00:00:00Z') : undefined,
+      seenAt: seen === 'seen' ? { not: null } : seen === 'unseen' ? null : undefined,
       OR: query ? [{ patientName: { contains: query, ...(postgres ? { mode: 'insensitive' } : {}) } }, ...(phone ? [{ phone: { contains: phone } }] : [])] : undefined
     }
     const [items, total] = await db.$transaction([
@@ -114,6 +118,13 @@ export function createApp(db, { serveFrontend = false, frontendDirectory = built
       db.appointment.count({ where })
     ])
     res.json({ items, total, page: pageNumber, pageSize: 25 })
+  })
+  app.put('/api/appointments/:id/seen', admin, async (req, res) => {
+    const { id } = req.params
+    await db.appointment.updateMany({ where: { id, seenAt: null }, data: { seenAt: new Date() } })
+    const appointment = await db.appointment.findUnique({ where: { id }, select: { seenAt: true } })
+    if (!appointment) return res.status(404).json({ error: 'Appointment not found.' })
+    res.json(appointment)
   })
   app.patch('/api/appointments/:id', admin, validate(statusInput), async (req, res) => {
     const { id } = req.params
@@ -128,13 +139,14 @@ export function createApp(db, { serveFrontend = false, frontendDirectory = built
     res.json({ ...current, status: req.input.status })
   })
   app.get('/api/admin/dashboard', admin, async (_req, res) => {
-    const [total, pending, confirmed, activeServices] = await db.$transaction([
+    const [total, pending, confirmed, unseen, activeServices] = await db.$transaction([
       db.appointment.count(),
       db.appointment.count({ where: { status: 'PENDING' } }),
       db.appointment.count({ where: { status: 'CONFIRMED' } }),
+      db.appointment.count({ where: { seenAt: null, status: { in: ['PENDING', 'CONFIRMED'] } } }),
       db.service.count({ where: { isActive: true } })
     ])
-    res.json({ total, pending, confirmed, activeServices })
+    res.json({ total, active: pending + confirmed, pending, confirmed, unseen, activeServices })
   })
   app.get('/api/health-tips', async (_req, res) => {
     res.json(await db.healthTip.findMany({ where: { publishedAt: { lte: new Date() } },

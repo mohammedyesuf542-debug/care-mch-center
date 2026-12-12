@@ -62,7 +62,7 @@ after(async () => {
 })
 
 test('first administrator setup requires the configured code and closes after provisioning', async () => {
-  assert.deepEqual(await request('/auth/status'), { setupRequired: true, setupTokenRequired: true })
+  assert.deepEqual(await request('/auth/status'), { setupRequired: true, setupTokenRequired: true, localPin: false })
   const data = { ...credentials, username: 'qa-admin', fullName: 'QA Administrator' }
   await request('/auth/setup', { method: 'POST', data, status: 403 })
   const result = await request('/auth/setup', { method: 'POST', data: { ...data, setupToken: process.env.ADMIN_SETUP_TOKEN }, status: 201 })
@@ -105,13 +105,28 @@ test('appointment validates input, persists a request and returns a private rece
   assert.equal(items[0].phone, '+251911234567')
   assert.equal((await db.appointment.findUnique({ where: { id: booking.id } })).notes, appointment().notes)
 })
+test('staff can filter by visit date and mark an appointment seen', async () => {
+  const path = '/appointments/' + booking.id + '/seen'
+  const date = booking.preferredDate.slice(0, 10)
+  const filters = '&date=' + date + '&search=' + encodeURIComponent('+251 911-234-567')
+  await request(path, { method: 'PUT', status: 401 })
+  await request('/appointments?date=2026-02-30', { auth: true, status: 400 })
+  assert.equal((await request('/appointments?date=2000-01-01', { auth: true })).total, 0)
+  assert.equal((await request('/appointments?seen=unseen' + filters, { auth: true })).items[0].id, booking.id)
+  const marked = await request(path, { method: 'PUT', auth: true })
+  assert.ok(marked.seenAt)
+  assert.deepEqual(await request(path, { method: 'PUT', auth: true }), marked)
+  assert.equal((await request('/appointments?seen=unseen' + filters, { auth: true })).total, 0)
+  assert.equal((await request('/appointments?seen=seen' + filters, { auth: true })).items[0].id, booking.id)
+})
 test('staff can confirm and complete bookings and dashboard counts change', async () => {
   const path = '/appointments/' + booking.id
   await request(path, { method: 'PATCH', data: { status: 'CONFIRMED' }, status: 401 })
   await request(path, { method: 'PATCH', data: { status: 'COMPLETED' }, auth: true, status: 409 })
   assert.equal((await request(path, { method: 'PATCH', data: { status: 'CONFIRMED' }, auth: true })).status, 'CONFIRMED')
-  assert.deepEqual(await request('/admin/dashboard', { auth: true }), { total: 1, pending: 0, confirmed: 1, activeServices: 1 })
+  assert.deepEqual(await request('/admin/dashboard', { auth: true }), { total: 1, active: 1, pending: 0, confirmed: 1, unseen: 0, activeServices: 1 })
   assert.equal((await request(path, { method: 'PATCH', data: { status: 'COMPLETED' }, auth: true })).status, 'COMPLETED')
+  assert.equal((await request('/admin/dashboard', { auth: true })).active, 0)
   const second = await request('/appointments', { method: 'POST', data: appointment(), status: 201 })
   assert.equal((await request('/appointments/' + second.id, { method: 'PATCH', data: { status: 'CANCELLED' }, auth: true })).status, 'CANCELLED')
 })
@@ -222,6 +237,55 @@ test('staff can upload a verified image, assign it to all catalogs and edit or r
     })).photoUrl, null)
   }
 })
+test('creating staff requires an admin session, current password and unique credentials', async () => {
+  const path = '/auth/staff'
+  const data = {
+    username: 'ruth-test',
+    currentPassword: credentials.password, password: 'Unique QA staff password'
+  }
+  await request(path, { method: 'POST', data, status: 401 })
+  await request(path, { method: 'POST', data: { ...data, password: '1234' }, auth: true, status: 400 })
+  await request(path, { method: 'POST', data: { ...data, currentPassword: 'Wrong' }, auth: true, status: 403 })
+  const { currentPassword, ...newStaff } = data
+  const staff = await request(path, { method: 'POST', data: newStaff, auth: true, status: 201 })
+  assert.equal(staff.username, data.username)
+  assert.equal(staff.passwordHash, undefined)
+  await request(path, { method: 'POST', data, auth: true, status: 409 })
+  const login = await request('/auth/login', { method: 'POST', data: { username: staff.username, password: data.password } })
+  await request('/admin/dashboard', { auth: login.token })
+  const accounts = await request(path, { auth: true })
+  const ownId = accounts.find(account => account.isCurrent).id
+  assert.ok(accounts.some(account => account.id === staff.id && !account.isCurrent))
+  assert.ok(accounts.every(account => !('passwordHash' in account)))
+  const dataForDelete = { currentPassword }
+  const changes = { username: 'edited-staff', newPassword: 'Updated QA staff password', currentPassword }
+  await request(path + '/' + staff.id, { method: 'PATCH', data: changes, status: 401 })
+  const edited = await request(path + '/' + staff.id, { method: 'PATCH', data: changes, auth: true })
+  assert.equal(edited.username, changes.username)
+  await request('/admin/dashboard', { auth: login.token, status: 401 })
+  await request(path + '/' + staff.id, { method: 'DELETE', data: dataForDelete, status: 401 })
+  await request(path + '/' + ownId, { method: 'DELETE', data: dataForDelete, auth: true, status: 409 })
+  await request(path + '/' + staff.id, { method: 'DELETE', data: { currentPassword: 'Wrong' }, auth: true, status: 403 })
+  await request(path + '/' + staff.id, { method: 'DELETE', data: dataForDelete, auth: true, status: 204 })
+  await request('/admin/dashboard', { auth: login.token, status: 401 })
+  assert.ok(!(await request(path, { auth: true })).some(account => account.id === staff.id))
+})
+
+test('four-digit staff PINs require the local preview opt-in', async () => {
+  const data = { username: 'local-pin-test', password: '4729', currentPassword: credentials.password }
+  await request('/auth/staff', { method: 'POST', data, auth: true, status: 400 })
+  process.env.ALLOW_LOCAL_STAFF_PIN = 'true'
+  try {
+    assert.equal((await request('/auth/status')).localPin, true)
+    await request('/auth/staff', { method: 'POST', data, auth: true, status: 201 })
+    const login = await request('/auth/login', { method: 'POST', data: { username: data.username, password: data.password } })
+    assert.equal(login.user.username, data.username)
+  } finally {
+    delete process.env.ALLOW_LOCAL_STAFF_PIN
+  }
+  await request('/auth/login', { method: 'POST', data: { username: data.username, password: data.password }, status: 401 })
+})
+
 test('credential changes require the current password, rotate sessions and persist new login details', async () => {
   const oldToken = token
   const account = { username: 'clinic-supervisor', email: 'supervisor@example.com', fullName: 'Clinic Supervisor' }

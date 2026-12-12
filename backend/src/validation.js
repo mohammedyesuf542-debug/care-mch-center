@@ -7,6 +7,7 @@ const optional = max => z.string().trim().max(max).optional().transform(value =>
 const email = z.email().max(254)
 export const statuses = ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED']
 export const categories = ['MATERNAL', 'CHILD', 'FAMILY']
+export const appointmentDate = z.iso.date()
 export const statusInput = z.object({ status: z.enum(statuses) }).strict()
 export const phonePattern = /^(?:\+251|00251|0)[1-9]\d{8}$/
 
@@ -24,7 +25,7 @@ export const appointmentInput = z.object({
     .transform(value => '+251' + value.slice(-9)),
   email: z.union([email, z.literal('')]).optional().transform(value => value || null),
   serviceId: text(80),
-  preferredDate: z.iso.date().refine(value => value >= clinicDate(), 'Choose today or a future date.'),
+  preferredDate: appointmentDate.refine(value => value >= clinicDate(), 'Choose today or a future date.'),
   preferredTime: z.iso.time({ precision: -1 }),
   notes: optional(1000)
 }).strict()

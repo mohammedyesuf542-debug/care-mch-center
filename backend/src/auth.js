@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto'
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { z } from 'zod'
@@ -20,7 +20,15 @@ const loginInput = z.object({
   message: 'Enter one username or email.', path: ['identifier']
 })
 const setupInput = z.object({ ...details, password: newPassword, setupToken: z.string().max(512).optional() }).strict()
-const credentialInput = z.object({ ...details, currentPassword: password, newPassword: newPassword.optional() }).strict()
+const accountProfile = { username: details.username, email: details.email.optional(), fullName: details.fullName.optional() }
+const credentialInput = z.object({ ...accountProfile, currentPassword: password, newPassword: password.optional() }).strict()
+const staffInput = z.object({ ...accountProfile, password, currentPassword: password.optional() }).strict()
+const pin = /^[0-9]{4}$/
+const loopback = address => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(address)
+const allowLocalPin = req => !production && process.env.ALLOW_LOCAL_STAFF_PIN === 'true' &&
+  loopback(req.ip) && loopback(req.socket.remoteAddress)
+const allowedNewPassword = (value, req) => value.length >= 12 || (allowLocalPin(req) && pin.test(value))
+const removeStaffInput = z.object({ currentPassword: password }).strict()
 const publicAccount = { id: true, username: true, email: true, fullName: true, role: true }
 const digest = value => createHash('sha256').update(value).digest()
 export const setupToken = () => process.env.ADMIN_SETUP_TOKEN || ''
@@ -33,7 +41,7 @@ function session(user) {
 }
 
 export function mountAuth(app, db, validate, limit) {
-  const attempts = limit(10, 15)
+  const loginAttempts = limit(10, 15)
   app.use('/api/auth', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next() })
 
   async function admin(req, res, next) {
@@ -59,9 +67,9 @@ export function mountAuth(app, db, validate, limit) {
 
   app.get('/api/auth/status', async (_req, res) => {
     const setupRequired = !(await db.adminUser.count({ where: { role: 'ADMIN' } }))
-    res.json({ setupRequired, setupTokenRequired: setupRequired && Boolean(setupToken()) })
+    res.json({ setupRequired, setupTokenRequired: setupRequired && Boolean(setupToken()), localPin: allowLocalPin(_req) })
   })
-  app.post('/api/auth/setup', attempts, validate(setupInput), async (req, res) => {
+  app.post('/api/auth/setup', limit(10, 15), validate(setupInput), async (req, res) => {
     const { password, setupToken: supplied, ...account } = req.input
     if (await db.adminUser.count({ where: { role: 'ADMIN' } })) {
       return res.status(409).json({ error: 'An administrator has already been configured.' })
@@ -82,23 +90,104 @@ export function mountAuth(app, db, validate, limit) {
     if (!user) return res.status(409).json({ error: 'An administrator has already been configured.' })
     res.status(201).json(session(user))
   })
-  app.post('/api/auth/login', attempts, validate(loginInput), async (req, res) => {
+  app.post('/api/auth/login', loginAttempts, validate(loginInput), async (req, res) => {
     const login = req.input.identifier || req.input.username || req.input.email
     const where = login.includes('@') ? { email: login } : { username: login }
     const user = await db.adminUser.findUnique({ where })
     const valid = await bcrypt.compare(req.input.password, user?.passwordHash || dummyHash)
-    if (!valid || user?.role !== 'ADMIN') return res.status(401).json({ error: 'Invalid username, email, or password.' })
+    if (!valid || user?.role !== 'ADMIN' || (pin.test(req.input.password) && !allowLocalPin(req))) return res.status(401).json({ error: 'Invalid username, email, or password.' })
     res.json(session(user))
+  })
+  app.get('/api/auth/staff', admin, async (req, res) => {
+    const accounts = await db.adminUser.findMany({
+      where: { role: 'ADMIN' }, select: publicAccount, orderBy: { username: 'asc' }
+    })
+    res.json(accounts.map(({ id, username }) => ({ id, username, isCurrent: id === req.admin.id })))
+  })
+  app.delete('/api/auth/staff/:id', admin, limit(10, 15), validate(removeStaffInput), async (req, res) => {
+    const { id } = req.params
+    if (id === req.admin.id) return res.status(409).json({ error: 'You cannot remove the account you are using.' })
+
+    const current = await db.adminUser.findUnique({ where: { id: req.admin.id } })
+    if (current?.credentialVersion !== req.admin.credentialVersion ||
+      !await bcrypt.compare(req.input.currentPassword, current.passwordHash)) {
+      return res.status(403).json({ error: 'The current password is incorrect or the session changed.' })
+    }
+    const result = await db.$transaction(async tx => {
+      const actor = await tx.adminUser.findFirst({
+        where: { id: req.admin.id, role: 'ADMIN', credentialVersion: req.admin.credentialVersion },
+        select: { id: true }
+      })
+      if (!actor) return null
+      return tx.adminUser.deleteMany({ where: { id, role: 'ADMIN' } })
+    }, { isolationLevel: 'Serializable' })
+    if (!result) return res.status(409).json({ error: 'The session changed. Sign in again.' })
+    if (!result.count) return res.status(404).json({ error: 'Staff account not found.' })
+    res.sendStatus(204)
+  })
+  app.post('/api/auth/staff', admin, limit(10, 15), validate(staffInput), async (req, res) => {
+    const { currentPassword, password, ...account } = req.input
+    const current = await db.adminUser.findUnique({ where: { id: req.admin.id } })
+    if (current?.credentialVersion !== req.admin.credentialVersion ||
+      (currentPassword && !await bcrypt.compare(currentPassword, current.passwordHash))) {
+      return res.status(403).json({ error: 'The current password is incorrect or the session changed.' })
+    }
+    if (!allowedNewPassword(password, req)) {
+      return res.status(400).json({ error: 'Use a password of at least 12 characters.' })
+    }
+    if (account.email === sampleEmail || password === samplePassword || password === currentPassword) {
+      return res.status(400).json({ error: 'Choose a unique password and clinic email for the new account.' })
+    }
+    try {
+      const user = await db.adminUser.create({
+        data: { ...account, fullName: account.fullName || account.username,
+          email: account.email || randomUUID() + '@staff.invalid', passwordHash: await bcrypt.hash(password, 12) },
+        select: { id: true, username: true, role: true }
+      })
+      res.status(201).json(user)
+    } catch (error) {
+      if (error.code !== 'P2002') throw error
+      res.status(409).json({ error: 'That username or email is already in use.' })
+    }
+  })
+  app.patch('/api/auth/staff/:id', admin, limit(10, 15), validate(credentialInput), async (req, res) => {
+    const { id } = req.params
+    const { currentPassword, newPassword, username } = req.input
+    if (id === req.admin.id) return res.status(409).json({ error: 'Use your own sign-in settings to edit this account.' })
+    const current = await db.adminUser.findUnique({ where: { id: req.admin.id } })
+    if (current?.credentialVersion !== req.admin.credentialVersion ||
+      !await bcrypt.compare(currentPassword, current.passwordHash)) {
+      return res.status(403).json({ error: 'The current password is incorrect or the session changed.' })
+    }
+    if (newPassword && (!allowedNewPassword(newPassword, req) ||
+      newPassword === samplePassword || newPassword === currentPassword)) {
+      return res.status(400).json({ error: 'Choose a unique password that meets the password requirements.' })
+    }
+    const passwordHash = newPassword ? await bcrypt.hash(newPassword, 12) : undefined
+    try {
+      const user = await db.adminUser.update({
+        where: { id, role: 'ADMIN' },
+        data: { username, passwordHash, credentialVersion: { increment: 1 } },
+        select: { id: true, username: true }
+      })
+      res.json(user)
+    } catch (error) {
+      if (error.code !== 'P2002') throw error
+      res.status(409).json({ error: 'That username is already in use.' })
+    }
   })
   app.get('/api/auth/credentials', admin, (req, res) => {
     const { username, email, fullName } = req.admin
     res.json({ username, email, fullName })
   })
-  app.put('/api/auth/credentials', admin, attempts, validate(credentialInput), async (req, res) => {
+  app.put('/api/auth/credentials', admin, limit(10, 15), validate(credentialInput), async (req, res) => {
     const { currentPassword, newPassword, ...account } = req.input
     const current = await db.adminUser.findUnique({ where: { id: req.admin.id } })
     if (!current || !await bcrypt.compare(currentPassword, current.passwordHash)) {
       return res.status(403).json({ error: 'The current password is incorrect.' })
+    }
+    if (newPassword && !allowedNewPassword(newPassword, req)) {
+      return res.status(400).json({ error: 'Use a password of at least 12 characters.' })
     }
     if (production && (account.email === sampleEmail || newPassword === samplePassword)) {
       return res.status(400).json({ error: 'Choose clinic credentials.' })

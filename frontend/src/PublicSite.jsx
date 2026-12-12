@@ -37,6 +37,11 @@ function Article({ tip, t, localize, close }) {
   </dialog>
 }
 
+function displayBookingTime(value) {
+  const [hour, minute] = value.split(':')
+  return (Number(hour) % 12 || 12) + ':' + minute + (Number(hour) < 12 ? ' AM' : ' PM')
+}
+
 function Booking({ t, services, selected, setSelected, localize }) {
   const [booking, setBooking] = useState({ state: 'idle' })
   const fieldLabels = {
@@ -51,7 +56,10 @@ function Booking({ t, services, selected, setSelected, localize }) {
     const form = event.currentTarget
     setBooking({ state: 'loading' })
     try {
-      const receipt = await api('/appointments', { method: 'POST', data: Object.fromEntries(new FormData(form)) })
+      const { hour, minute, period, ...fields } = Object.fromEntries(new FormData(form))
+      const hour24 = Number(hour) % 12 + (period === 'PM' ? 12 : 0)
+      const preferredTime = String(hour24).padStart(2, '0') + ':' + minute.padStart(2, '0')
+      const receipt = await api('/appointments', { method: 'POST', data: { ...fields, preferredTime } })
       form.reset()
       setSelected('')
       setBooking({ state: 'success', receipt })
@@ -78,7 +86,20 @@ function Booking({ t, services, selected, setSelected, localize }) {
         </select></label>
         {field('email', { type: 'email', autoComplete: 'email', maxLength: 254 })}
         {field('preferredDate', { required: true, type: 'date', min: todayInAddis() })}
-        {field('preferredTime', { required: true, type: 'time' })}
+        <div className="booking-time" role="group" aria-labelledby="booking-time-label">
+          <span id="booking-time-label">{fieldLabels.preferredTime}</span>
+          <div className="time-segments">
+            <input aria-label={t('booking.hour')} name="hour" inputMode="numeric" maxLength={2}
+              pattern="(?:0?[1-9]|1[0-2])" placeholder="2" required />
+            <span aria-hidden="true">:</span>
+            <input aria-label={t('booking.minute')} name="minute" inputMode="numeric" maxLength={2}
+              pattern="[0-5]?[0-9]" placeholder="00" required />
+            <select aria-label={t('booking.period')} name="period" defaultValue="" required>
+              <option value="" disabled>AM / PM</option>
+              <option value="AM">AM</option><option value="PM">PM</option>
+            </select>
+          </div>
+        </div>
         <label className="wide">{fieldLabels.notes}<textarea name="notes" rows={2} maxLength={1000}
           placeholder={t('booking.notes-placeholder')} /></label>
       </fieldset>
@@ -88,7 +109,7 @@ function Booking({ t, services, selected, setSelected, localize }) {
           t('booking.error')}</p>}
         {booking.state === 'success' && <div className="alert success"><strong>{t('booking.received')}</strong>
           <div>{t('booking.reference')} <code>{booking.receipt.id}</code></div>
-          <div>{booking.receipt.preferredDate.slice(0, 10)} · {booking.receipt.preferredTime} · {t('booking.pending')}</div></div>}
+          <div>{booking.receipt.preferredDate.slice(0, 10)} · {displayBookingTime(booking.receipt.preferredTime)} · {t('booking.pending')}</div></div>}
       </div>
       <button className="button primary wide-button" disabled={!services.length || booking.state === 'loading'} type="submit">
         <CalendarDays size={17} />{booking.state === 'loading' ? t('booking.sending') : t('booking.submit')}

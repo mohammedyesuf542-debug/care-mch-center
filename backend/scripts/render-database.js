@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { databaseProvider } from '../src/database-config.js'
 
@@ -37,18 +37,29 @@ function migrate() {
     throw new Error('PostgreSQL migration did not complete.')
   }
 
-  const directories = readdirSync(migrations, { withFileTypes: true }).filter(entry => entry.isDirectory())
-  if (directories.length !== 1 || directories[0].name !== baseline) {
-    throw new Error('The database has no migration history. Automatic baselining requires the original single migration.')
+  const directories = readdirSync(migrations, { withFileTypes: true })
+    .filter(entry => entry.isDirectory()).map(entry => entry.name).sort()
+  if (directories[0] !== baseline) {
+    throw new Error('Could not identify the original PostgreSQL migration.')
   }
 
-  console.log('Checking whether the existing PostgreSQL schema matches the initial migration.')
-  const comparison = run(['migrate', 'diff', '--from-config-datasource', '--to-schema', schema, '--exit-code'])
+  console.log('Checking the existing PostgreSQL schema before recording migration history.')
+  const comparison = run(['migrate', 'diff', '--from-config-datasource', '--to-schema', schema, '--exit-code', '--script'], true)
+  let applied = directories
   if (comparison.status === 2) {
-    throw new Error('The existing PostgreSQL schema differs from the app schema. Review the differences before baselining.')
+    // Accept an untracked baseline when the sole difference is the next checked-in migration.
+    const sql = value => value.replace(/^--.*$/gm, '').replace(/\s+/g, ' ').trim()
+    if (directories.length !== 2 ||
+      sql(comparison.stdout) !== sql(readFileSync(new URL(directories[1] + '/migration.sql', migrations), 'utf8'))) {
+      throw new Error('The existing PostgreSQL schema differs from the app schema. Review the differences before baselining.')
+    }
+    applied = [baseline]
+  } else {
+    ensureSuccess(comparison, 'Could not verify the existing PostgreSQL schema.')
   }
-  ensureSuccess(comparison, 'Could not verify the existing PostgreSQL schema.')
-  ensureSuccess(run(['migrate', 'resolve', '--applied', baseline]), 'Could not record the verified baseline.')
+  for (const migration of applied) {
+    ensureSuccess(run(['migrate', 'resolve', '--applied', migration]), 'Could not record the verified migration.')
+  }
   ensureSuccess(run(['migrate', 'deploy']), 'PostgreSQL migration did not complete after baselining.')
 }
 

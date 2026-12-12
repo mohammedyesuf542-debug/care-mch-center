@@ -48,6 +48,38 @@
     "valueAm": "ቀን"
   },
   {
+    "key": "booking.select-time",
+    "section": "booking",
+    "labelEn": "Time selection placeholder",
+    "labelAm": "የሰዓት ምርጫ",
+    "valueEn": "Select a time",
+    "valueAm": "ሰዓት ይምረጡ"
+  },
+  {
+    "key": "booking.hour",
+    "section": "booking",
+    "labelEn": "Hour (1–12)",
+    "labelAm": "ሰዓት (1–12)",
+    "valueEn": "Hour (1–12)",
+    "valueAm": "ሰዓት (1–12)"
+  },
+  {
+    "key": "booking.minute",
+    "section": "booking",
+    "labelEn": "Minute (00–59)",
+    "labelAm": "ደቂቃ (00–59)",
+    "valueEn": "Minute (00–59)",
+    "valueAm": "ደቂቃ (00–59)"
+  },
+  {
+    "key": "booking.period",
+    "section": "booking",
+    "labelEn": "AM or PM",
+    "labelAm": "AM ወይም PM",
+    "valueEn": "AM or PM",
+    "valueAm": "AM ወይም PM"
+  },
+  {
     "key": "booking.time",
     "section": "booking",
     "labelEn": "Preferred time (Addis Ababa)",

@@ -24,6 +24,8 @@ function ErrorMessage({ children }) {
 function Appointments({ request, changed }) {
   const [status, setStatus] = useState('')
   const [search, setSearch] = useState('')
+  const [date, setDate] = useState('')
+  const [seen, setSeen] = useState('')
   const [page, setPage] = useState(1)
   const [revision, setRevision] = useState(0)
   const [busy, setBusy] = useState('')
@@ -35,7 +37,7 @@ function Appointments({ request, changed }) {
     setLoading(true)
     const timer = setTimeout(async () => {
       try {
-        const data = await request('/appointments?' + new URLSearchParams({ status, search, page }), { signal: controller.signal })
+        const data = await request('/appointments?' + new URLSearchParams({ status, search, date, seen, page }), { signal: controller.signal })
         const lastPage = Math.max(1, Math.ceil(data.total / data.pageSize))
         if (page > lastPage) setPage(lastPage)
         else setResult(data)
@@ -46,13 +48,15 @@ function Appointments({ request, changed }) {
       }
     }, 180)
     return () => { clearTimeout(timer); controller.abort() }
-  }, [request, status, search, page, revision])
+  }, [request, status, search, date, seen, page, revision])
 
   async function update(item, nextStatus) {
     setBusy(item.id)
     setError('')
     try {
-      await request('/appointments/' + item.id, { method: 'PATCH', data: { status: nextStatus } })
+      const path = '/appointments/' + item.id
+      if (nextStatus) await request(path, { method: 'PATCH', data: { status: nextStatus } })
+      else await request(path + '/seen', { method: 'PUT' })
       changed()
     } catch (failure) {
       setError(failure.message)
@@ -64,6 +68,10 @@ function Appointments({ request, changed }) {
   return <section className="admin-panel">
     <div className="panel-header"><h2>Appointment requests</h2><div className="panel-filters">
       <label>Search<input type="search" value={search} maxLength={100} placeholder="Patient name or phone" onChange={event => { setSearch(event.target.value); setPage(1); setError('') }} /></label>
+      <label>Visit date<input type="date" value={date} onChange={event => { setDate(event.target.value); setPage(1); setError('') }} /></label>
+      <label>Review<select value={seen} onChange={event => { setSeen(event.target.value); setPage(1); setError('') }}>
+        <option value="">All requests</option><option value="unseen">Unseen</option><option value="seen">Seen</option>
+      </select></label>
       <label>Status<select value={status} onChange={event => { setStatus(event.target.value); setPage(1); setError('') }}>
         <option value="">All statuses</option>{Object.entries(statusNames).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
@@ -72,13 +80,16 @@ function Appointments({ request, changed }) {
     {loading && <p role="status">Loading appointments…</p>}
     {!loading && !result.items.length && <p>No appointments match this filter.</p>}
     {!!result.items.length && <div className="table-scroll"><table><thead><tr>
-      <th>Patient</th><th>Service</th><th>Requested visit</th><th>Status</th><th>Actions</th>
+      <th>Patient</th><th>Service</th><th>Requested visit</th><th>Review</th><th>Status</th><th>Actions</th>
     </tr></thead><tbody>{result.items.map(item => <tr key={item.id}>
       <td><strong>{item.patientName}</strong><small><a href={'tel:' + item.phone}>{item.phone}</a></small>
         {item.email && <small>{item.email}</small>}
         <details><summary>Request details</summary><small>Reference {item.id}</small>{item.notes && <p>{item.notes}</p>}</details>
       </td>
       <td>{item.service.titleEn}</td><td>{item.preferredDate.slice(0, 10)}<small>{item.preferredTime} EAT</small></td>
+      <td>{item.seenAt ? <span className="status confirmed">Seen</span> :
+        <button className="button outline compact" type="button" disabled={!!busy || loading}
+          onClick={() => update(item)}>Unseen · Mark seen</button>}</td>
       <td><span className={'status ' + item.status.toLowerCase()}>{statusNames[item.status]}</span></td>
       <td><div className="row-actions">{actions[item.status]?.map(nextStatus => <button className="button outline compact"
         key={nextStatus} disabled={!!busy || loading} onClick={() => update(item, nextStatus)}>{actionNames[nextStatus]}</button>) || '—'}</div></td>
@@ -152,7 +163,7 @@ function Editor({ type, item, submit, close, busy }) {
         {item.tag && !categories[item.tag] && <option value={item.tag}>{item.tag}</option>}
         {Object.entries(categories).map(([name, [label]]) => <option key={name} value={name}>{label}</option>)}
       </select></label>}
-      <PhotoFields url={photo} setUrl={setPhoto} setFile={setFile} />
+      <PhotoFields url={photo} setUrl={setPhoto} setFile={setFile} isDoctor={type === 'doctors'} />
     </fieldset>
     <div className="row-actions">
       <button className="button primary" disabled={busy}>
@@ -332,8 +343,8 @@ export function Admin() {
     <main className="shell admin-main">
       <span className="eyebrow"><LayoutDashboard size={15} /> Clinic administration</span><h1>Dashboard</h1>
       <ErrorMessage>{error}</ErrorMessage>
-      <div className="kpis">{[['total', 'Total appointments', ClipboardList], ['pending', 'Pending requests', Clock3],
-        ['confirmed', 'Confirmed', CalendarDays], ['activeServices', 'Active services', HeartPulse]].map(([key, label, Icon]) =>
+      <div className="kpis">{[['active', 'Active appointments', ClipboardList], ['pending', 'Pending requests', Clock3],
+        ['confirmed', 'Confirmed', CalendarDays], ['unseen', 'Unseen active requests', FileText], ['activeServices', 'Active services', HeartPulse]].map(([key, label, Icon]) =>
         <article key={key} className="card"><Icon size={20} /><strong>{stats?.[key] ?? '—'}</strong><span>{label}</span></article>)}</div>
       <nav className="filters" aria-label="Admin sections">{tabs.map(([key, label, Icon]) =>
         <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}><Icon size={16} />{label}</button>)}</nav>

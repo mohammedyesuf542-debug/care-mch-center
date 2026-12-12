@@ -20,7 +20,7 @@ services:
   app:
     build:
       context: ../..
-      dockerfile: deploy/vps/Dockerfile
+      dockerfile: Dockerfile
     restart: unless-stopped
     init: true
     stop_grace_period: 20s
