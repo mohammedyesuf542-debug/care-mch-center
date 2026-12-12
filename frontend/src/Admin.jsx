@@ -25,7 +25,7 @@ function Appointments({ request, changed }) {
   const [status, setStatus] = useState('')
   const [search, setSearch] = useState('')
   const [date, setDate] = useState('')
-  const [seen, setSeen] = useState('')
+  const [seen, setSeen] = useState('unseen')
   const [page, setPage] = useState(1)
   const [revision, setRevision] = useState(0)
   const [busy, setBusy] = useState('')

@@ -57,7 +57,7 @@ export function createApp(db, { serveFrontend = false, frontendDirectory = built
   mountSiteContent(app, db, admin, validate)
   app.get('/api/health', async (_req, res) => {
     await db.$queryRaw`SELECT 1`
-    const commit = process.env.RENDER_GIT_COMMIT
+    const commit = process.env.RAILWAY_GIT_COMMIT_SHA || process.env.RENDER_GIT_COMMIT
     if (commit && /^[0-9a-f]{7,40}$/i.test(commit)) res.set('X-Care-Release', commit)
     res.set('Cache-Control', 'no-store').json({ status: 'ok' })
   })
