@@ -79,20 +79,17 @@ export function createApp(db, { serveFrontend = false, frontendDirectory = built
   })
 
   app.post('/api/appointments', limit(15, 15), validate(appointmentInput), async (req, res) => {
-    const { preferredDate, ...details } = req.input
-    const localTime = new Date(preferredDate + 'T' + details.preferredTime + ':00+03:00')
-    if (localTime <= new Date()) {
-      return res.status(400).json({ error: 'Choose a future appointment time in Addis Ababa.', fields: { preferredTime: 'Future time required.' } })
-    }
+    const { preferredDate, preferredTime, serviceId, ...details } = req.input
+    const localTime = preferredDate && preferredTime ? new Date(preferredDate + 'T' + preferredTime + ':00+03:00') : null
     const appointment = await db.$transaction(async tx => {
-      const service = await tx.service.findFirst({ where: { id: details.serviceId, isActive: true } })
-      if (!service) return null
+      const service = serviceId ? await tx.service.findFirst({ where: { id: serviceId, isActive: true }, select: { id: true } }) : null
       return tx.appointment.create({
-        data: { ...details, preferredDate: new Date(preferredDate + 'T00:00:00Z') },
+        data: { ...details, serviceId: service?.id ?? null,
+          preferredDate: preferredDate ? new Date(preferredDate + 'T00:00:00Z') : null,
+          preferredTime: localTime && localTime > new Date() ? preferredTime : null },
         select: { id: true, status: true, preferredDate: true, preferredTime: true }
       })
     })
-    if (!appointment) return res.status(400).json({ error: 'Select an available service.', fields: { serviceId: 'Unavailable service.' } })
     res.set('Cache-Control', 'no-store').status(201).json(appointment)
   })
   app.get('/api/appointments', admin, async (req, res) => {

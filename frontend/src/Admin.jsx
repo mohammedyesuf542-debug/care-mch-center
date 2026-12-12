@@ -82,11 +82,12 @@ function Appointments({ request, changed }) {
     {!!result.items.length && <div className="table-scroll"><table><thead><tr>
       <th>Patient</th><th>Service</th><th>Requested visit</th><th>Review</th><th>Status</th><th>Actions</th>
     </tr></thead><tbody>{result.items.map(item => <tr key={item.id}>
-      <td><strong>{item.patientName}</strong><small><a href={'tel:' + item.phone}>{item.phone}</a></small>
+      <td><strong>{item.patientName || 'Name not provided'}</strong><small><a href={'tel:' + item.phone}>{item.phone}</a></small>
         {item.email && <small>{item.email}</small>}
         <details><summary>Request details</summary><small>Reference {item.id}</small>{item.notes && <p>{item.notes}</p>}</details>
       </td>
-      <td>{item.service.titleEn}</td><td>{item.preferredDate.slice(0, 10)}<small>{item.preferredTime} EAT</small></td>
+      <td>{item.service?.titleEn || 'To be discussed'}</td>
+      <td>{item.preferredDate?.slice(0, 10) || 'To be arranged'}<small>{item.preferredTime ? item.preferredTime + ' EAT' : ''}</small></td>
       <td>{item.seenAt ? <span className="status confirmed">Seen</span> :
         <button className="button outline compact" type="button" disabled={!!busy || loading}
           onClick={() => update(item)}>Unseen · Mark seen</button>}</td>

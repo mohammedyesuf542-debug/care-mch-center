@@ -47,13 +47,13 @@ model Service {
 
 model Appointment {
   id            String            @id @default(cuid())
-  patientName   String
+  patientName   String?
   phone         String
   email         String?
-  serviceId     String
-  service       Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
-  preferredDate DateTime
-  preferredTime String
+  serviceId     String?
+  service       Service?          @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  preferredDate DateTime?
+  preferredTime String?
   seenAt        DateTime?
   notes         String?
   status        AppointmentStatus @default(PENDING)

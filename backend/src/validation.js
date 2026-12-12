@@ -18,16 +18,18 @@ export function clinicDate(now = new Date()) {
   return ['year', 'month', 'day'].map(part => parts.find(entry => entry.type === part).value).join('-')
 }
 
+const preference = schema => schema.nullish().catch(null).transform(value => value || null)
+
 export const appointmentInput = z.object({
-  patientName: text(100).pipe(z.string().min(2)),
+  patientName: preference(z.string().trim().min(2).max(100)),
   phone: text(30).transform(value => value.replace(/[\s().-]/g, ''))
     .refine(value => phonePattern.test(value), 'Enter an Ethiopian phone number.')
     .transform(value => '+251' + value.slice(-9)),
-  email: z.union([email, z.literal('')]).optional().transform(value => value || null),
-  serviceId: text(80),
-  preferredDate: appointmentDate.refine(value => value >= clinicDate(), 'Choose today or a future date.'),
-  preferredTime: z.iso.time({ precision: -1 }),
-  notes: optional(1000)
+  email: preference(email),
+  serviceId: preference(text(80)),
+  preferredDate: preference(appointmentDate.refine(value => value >= clinicDate())),
+  preferredTime: preference(z.iso.time({ precision: -1 })),
+  notes: preference(text(1000))
 }).strict()
 
 export const serviceInput = z.object({

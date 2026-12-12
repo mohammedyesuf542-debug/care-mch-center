@@ -184,6 +184,22 @@
     "valueAm": "የቀጠሮ መለያ"
   },
   {
+    "key": "booking.phone-only",
+    "section": "booking",
+    "labelEn": "Only a valid phone number is required.",
+    "labelAm": "ትክክለኛ የስልክ ቁጥር ብቻ ያስፈልጋል።",
+    "valueEn": "Only a valid phone number is required.",
+    "valueAm": "ትክክለኛ የስልክ ቁጥር ብቻ ያስፈልጋል።"
+  },
+  {
+    "key": "booking.call-to-arrange",
+    "section": "booking",
+    "labelEn": "The clinic will call you to arrange your visit.",
+    "labelAm": "ክሊኒኩ ደውሎ የቀጠሮ ጊዜ ያመቻችልዎታል።",
+    "valueEn": "The clinic will call you to arrange your visit.",
+    "valueAm": "ክሊኒኩ ደውሎ የቀጠሮ ጊዜ ያመቻችልዎታል።"
+  },
+  {
     "key": "booking.pending",
     "section": "booking",
     "labelEn": "Awaiting confirmation",

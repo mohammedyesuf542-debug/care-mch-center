@@ -1,0 +1,5 @@
+ALTER TABLE "Appointment"
+  ALTER COLUMN "patientName" DROP NOT NULL,
+  ALTER COLUMN "serviceId" DROP NOT NULL,
+  ALTER COLUMN "preferredDate" DROP NOT NULL,
+  ALTER COLUMN "preferredTime" DROP NOT NULL;

@@ -94,8 +94,6 @@ test('admin creates and edits a bilingual service', async () => {
 })
 test('appointment validates input, persists a request and returns a private receipt', async () => {
   await request('/appointments', { method: 'POST', data: { ...appointment(), phone: '123' }, status: 400 })
-  await request('/appointments', { method: 'POST', data: { ...appointment(), preferredDate: '2020-01-01' }, status: 400 })
-  await request('/appointments', { method: 'POST', data: { ...appointment(), preferredTime: '25:00' }, status: 400 })
   booking = await request('/appointments', { method: 'POST', data: appointment(), status: 201 })
   assert.equal(booking.status, 'PENDING')
   assert.ok(booking.id)
@@ -130,12 +128,29 @@ test('staff can confirm and complete bookings and dashboard counts change', asyn
   const second = await request('/appointments', { method: 'POST', data: appointment(), status: 201 })
   assert.equal((await request('/appointments/' + second.id, { method: 'PATCH', data: { status: 'CANCELLED' }, auth: true })).status, 'CANCELLED')
 })
-test('deactivation retains booking history and prevents future requests for the service', async () => {
+test('deactivation retains booking history and ignores unavailable service preferences', async () => {
   await request('/services/' + service.id, { method: 'DELETE', auth: true, status: 204 })
   assert.deepEqual(await request('/services'), [])
   assert.equal((await request('/admin/services', { auth: true }))[0].isActive, false)
-  await request('/appointments', { method: 'POST', data: appointment(), status: 400 })
-  assert.equal((await request('/appointments?search=patient', { auth: true })).items.length, 2)
+  const receipt = await request('/appointments', { method: 'POST', data: appointment(), status: 201 })
+  const { items } = await request('/appointments?search=patient', { auth: true })
+  assert.equal(items.find(item => item.id === receipt.id).service, null)
+  assert.equal(items.filter(item => item.serviceId === service.id).length, 2)
+})
+test('a valid phone alone is sufficient and unusable preferences do not block submission', async () => {
+  await request('/appointments', { method: 'POST', data: {}, status: 400 })
+  for (const extra of [{}, { patientName: 'A', email: 'invalid', serviceId: 'unknown',
+    preferredDate: '2020-01-01', preferredTime: '25:00' }]) {
+    const receipt = await request('/appointments', { method: 'POST', data: { phone: '0912345678', ...extra }, status: 201 })
+    assert.equal(receipt.status, 'PENDING')
+    assert.equal(receipt.preferredDate, null)
+    assert.equal(receipt.preferredTime, null)
+    const { items } = await request('/appointments?seen=unseen&search=0912345678', { auth: true })
+    const item = items.find(appointment => appointment.id === receipt.id)
+    assert.equal(item.patientName, null)
+    assert.equal(item.email, null)
+    assert.equal(item.service, null)
+  }
 })
 test('staff can publish a bilingual health tip', async () => {
   const data = { titleEn: 'Bring your vaccine card', titleAm: 'የክትባት ካርድ',

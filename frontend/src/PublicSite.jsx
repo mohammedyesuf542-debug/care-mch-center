@@ -58,7 +58,8 @@ function Booking({ t, services, selected, setSelected, localize }) {
     try {
       const { hour, minute, period, ...fields } = Object.fromEntries(new FormData(form))
       const hour24 = Number(hour) % 12 + (period === 'PM' ? 12 : 0)
-      const preferredTime = String(hour24).padStart(2, '0') + ':' + minute.padStart(2, '0')
+      const preferredTime = /^(?:0?[1-9]|1[0-2])$/.test(hour) && /^[0-5]?[0-9]$/.test(minute) && period
+        ? String(hour24).padStart(2, '0') + ':' + minute.padStart(2, '0') : null
       const receipt = await api('/appointments', { method: 'POST', data: { ...fields, preferredTime } })
       form.reset()
       setSelected('')
@@ -73,29 +74,30 @@ function Booking({ t, services, selected, setSelected, localize }) {
   return <section className="booking" id="booking"><div className="shell booking-grid">
     <div><Heading label={t('booking.kicker')}>{t('booking.title')}</Heading>
       <p>{t('booking.intro')}</p>
+      <p>{t('booking.phone-only')}</p>
       <div className="booking-info"><Clock3 size={19} />{t('booking.timezone')}</div>
       <div className="booking-info"><ShieldCheck size={19} />{t('booking.privacy')}</div>
     </div>
-    <form className="form-card" onSubmit={submit}>
+    <form className="form-card" noValidate onSubmit={submit}>
       <fieldset disabled={booking.state === 'loading'} className="form-grid">
-        {field('patientName', { required: true, minLength: 2, maxLength: 100, autoComplete: 'name' })}
+        {field('patientName', { maxLength: 100, autoComplete: 'name' })}
         {field('phone', { required: true, type: 'tel', pattern: '(?:\\+251|00251|0)[ .\\-]*[1-9](?:[ .\\-]*[0-9]){8}', autoComplete: 'tel', maxLength: 30, placeholder: t('booking.phone-placeholder') })}
-        <label>{fieldLabels.serviceId}<select name="serviceId" required value={selected} onChange={event => setSelected(event.target.value)}>
+        <label>{fieldLabels.serviceId}<select name="serviceId" value={selected} onChange={event => setSelected(event.target.value)}>
           <option value="">{t('booking.select-service')}</option>
           {services.map(service => <option key={service.id} value={service.id}>{localize(service, 'title')}</option>)}
         </select></label>
         {field('email', { type: 'email', autoComplete: 'email', maxLength: 254 })}
-        {field('preferredDate', { required: true, type: 'date', min: todayInAddis() })}
+        {field('preferredDate', { type: 'date', min: todayInAddis() })}
         <div className="booking-time" role="group" aria-labelledby="booking-time-label">
           <span id="booking-time-label">{fieldLabels.preferredTime}</span>
           <div className="time-segments">
             <input aria-label={t('booking.hour')} name="hour" inputMode="numeric" maxLength={2}
-              pattern="(?:0?[1-9]|1[0-2])" placeholder="2" required />
+              pattern="(?:0?[1-9]|1[0-2])" placeholder="2" />
             <span aria-hidden="true">:</span>
             <input aria-label={t('booking.minute')} name="minute" inputMode="numeric" maxLength={2}
-              pattern="[0-5]?[0-9]" placeholder="00" required />
-            <select aria-label={t('booking.period')} name="period" defaultValue="" required>
-              <option value="" disabled>AM / PM</option>
+              pattern="[0-5]?[0-9]" placeholder="00" />
+            <select aria-label={t('booking.period')} name="period" defaultValue="">
+              <option value="">AM / PM</option>
               <option value="AM">AM</option><option value="PM">PM</option>
             </select>
           </div>
@@ -109,9 +111,11 @@ function Booking({ t, services, selected, setSelected, localize }) {
           t('booking.error')}</p>}
         {booking.state === 'success' && <div className="alert success"><strong>{t('booking.received')}</strong>
           <div>{t('booking.reference')} <code>{booking.receipt.id}</code></div>
-          <div>{booking.receipt.preferredDate.slice(0, 10)} · {displayBookingTime(booking.receipt.preferredTime)} · {t('booking.pending')}</div></div>}
+          <div>{[booking.receipt.preferredDate?.slice(0, 10),
+            booking.receipt.preferredTime && displayBookingTime(booking.receipt.preferredTime),
+            t(booking.receipt.preferredTime ? 'booking.pending' : 'booking.call-to-arrange')].filter(Boolean).join(' · ')}</div></div>}
       </div>
-      <button className="button primary wide-button" disabled={!services.length || booking.state === 'loading'} type="submit">
+      <button className="button primary wide-button" disabled={booking.state === 'loading'} type="submit">
         <CalendarDays size={17} />{booking.state === 'loading' ? t('booking.sending') : t('booking.submit')}
       </button>
     </form>
