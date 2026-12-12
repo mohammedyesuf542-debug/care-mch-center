@@ -1,0 +1,46 @@
+name: Verify VPS container stack
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      POSTGRES_PASSWORD: vps-ci-database-password
+      DATABASE_URL: postgresql://caremch:vps-ci-database-password@db:5432/caremch
+      JWT_SECRET: vps-ci-disposable-jwt-secret-0000000000000000
+      ADMIN_SETUP_TOKEN: vps-ci-disposable-setup-token-00000000000
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate Compose and production Caddyfile
+        run: |
+          bash -n deploy/vps/install-docker.sh
+          bash -n deploy/vps/vps.sh
+          sh -n deploy/vps/entrypoint.sh
+          docker compose -f deploy/vps/compose.yaml config --quiet
+          docker compose -f deploy/vps/compose.yaml run --no-deps --rm caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Build and start with PostgreSQL
+        run: docker compose -f deploy/vps/compose.yaml up -d --build --wait --wait-timeout 180 app
+      - name: Verify the built frontend, API and first-admin setup
+        run: |
+          docker compose -f deploy/vps/compose.yaml exec -T app node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict'
+          const get = path => fetch('http://127.0.0.1:4000' + path, { signal: AbortSignal.timeout(8000) })
+          assert.deepEqual(await (await get('/api/health')).json(), { status: 'ok' })
+          assert.match(await (await get('/admin')).text(), /<div id="root">/)
+          assert.equal((await (await get('/api/auth/status')).json()).setupRequired, true)
+          assert.ok((await (await get('/api/services')).json()).length > 0)
+          EOF
+      - name: Inspect failed services
+        if: failure()
+        run: docker compose -f deploy/vps/compose.yaml logs --no-color --tail=100
+      - name: Remove temporary containers
+        if: always()
+        run: docker compose -f deploy/vps/compose.yaml down --volumes

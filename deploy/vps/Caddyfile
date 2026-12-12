@@ -1,0 +1,9 @@
+caremch.com {
+	redir https://www.caremch.com{uri} 308
+}
+
+www.caremch.com {
+	@compress not path /api/site-content/events
+	encode @compress zstd gzip
+	reverse_proxy app:4000
+}

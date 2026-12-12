@@ -1,0 +1,79 @@
+name: caremch
+
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: caremch
+      POSTGRES_USER: caremch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run deploy/vps/vps.sh up to initialize the environment}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U caremch -d caremch"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/vps/Dockerfile
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 20s
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "4000"
+      TRUST_PROXY_HOPS: "1"
+      DATABASE_URL: ${DATABASE_URL:?Run deploy/vps/vps.sh up to initialize the environment}
+      JWT_SECRET: ${JWT_SECRET:?Run deploy/vps/vps.sh up to initialize the environment}
+      ADMIN_SETUP_TOKEN: ${ADMIN_SETUP_TOKEN:?Run deploy/vps/vps.sh up to initialize the environment}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [edge, data]
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4000/api/health', {signal: AbortSignal.timeout(4000)}).then(async r => { if (!r.ok || (await r.json()).status !== 'ok') process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"
+      start_period: 45s
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+      - "443:443/udp"
+    volumes:
+      - ./:/etc/caddy:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  edge:
+  data:
+    internal: true
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:

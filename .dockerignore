@@ -1,0 +1,13 @@
+.git
+.github
+**/node_modules
+**/dist
+**/generated
+**/uploads
+**/.env
+**/.env.*
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite3
+**/*.dump

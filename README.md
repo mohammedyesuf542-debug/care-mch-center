@@ -4,6 +4,8 @@ A bilingual English and Amharic clinic website, appointment-request API, SQLite 
 
 See [Deploying on Render](DEPLOY_FREE.md) for the single-service PostgreSQL setup.
 
+See [Deploying to the Care MCH VPS](DEPLOY_VPS.md) for the persistent PostgreSQL setup and HTTPS on both clinic domains.
+
 ## Run locally in Windows PowerShell
 
 Use Node.js 24 LTS (24.11+) or a newer supported even-numbered release. Run the following from this project directory.
