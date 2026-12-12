@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  username          String?   @unique
+  credentialVersion Int       @default(0)
+  passwordHash String
+  fullName     String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+}
+
+model Service {
+  photoUrl String?
+  id              String        @id @default(cuid())
+  titleEn         String
+  titleAm         String
+  category        String
+  descriptionEn   String
+  descriptionAm   String
+  priceInfo       String?
+  priceInfoAm     String?
+  durationMinutes Int
+  isActive        Boolean       @default(true)
+  displayOrder    Int           @default(0)
+  appointments    Appointment[]
+
+  @@index([isActive, displayOrder])
+}
+
+model Appointment {
+  id            String            @id @default(cuid())
+  patientName   String
+  phone         String
+  email         String?
+  serviceId     String
+  service       Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  preferredDate DateTime
+  preferredTime String
+  notes         String?
+  status        AppointmentStatus @default(PENDING)
+  createdAt     DateTime          @default(now())
+
+  @@index([status, createdAt])
+  @@index([serviceId])
+}
+
+model HealthTip {
+  photoUrl String?
+  id          String   @id @default(cuid())
+  titleEn     String
+  titleAm     String
+  summaryEn   String
+  summaryAm   String
+  contentEn   String
+  contentAm   String
+  tag         String
+  publishedAt DateTime @default(now())
+
+  @@index([publishedAt])
+}
+
+
+model Doctor {
+  photoUrl String?
+  id          String  @id @default(cuid())
+  nameEn      String
+  nameAm      String
+  roleEn      String
+  roleAm      String
+  specialtyEn String
+  specialtyAm String
+  bioEn       String
+  bioAm       String
+  isActive    Boolean @default(true)
+  displayOrder Int    @default(0)
+
+  @@index([isActive, displayOrder])
+}
+
+model Facility {
+  photoUrl String?
+  id            String  @id @default(cuid())
+  nameEn        String
+  nameAm        String
+  categoryEn    String
+  categoryAm    String
+  descriptionEn String
+  descriptionAm String
+  isActive      Boolean @default(true)
+  displayOrder  Int     @default(0)
+
+  @@index([isActive, displayOrder])
+}
+
+model SiteContent {
+  key       String   @id
+  section   String
+  labelEn   String
+  labelAm   String
+  valueEn   String
+  valueAm   String
+  updatedAt DateTime @updatedAt
+
+  @@index([section, key])
+}
+
+model UploadedPhoto {
+  id        String   @id
+  bytes     Bytes
+  createdAt DateTime @default(now())
+}
+
+model SeedState {
+  key String @id
+}
+

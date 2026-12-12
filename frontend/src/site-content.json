@@ -1,0 +1,722 @@
+[
+  {
+    "key": "tips.close",
+    "section": "tips",
+    "labelEn": "Close article",
+    "labelAm": "ጽሑፉን ዝጋ",
+    "valueEn": "Close article",
+    "valueAm": "ጽሑፉን ዝጋ"
+  },
+  {
+    "key": "booking.name",
+    "section": "booking",
+    "labelEn": "Full name",
+    "labelAm": "ሙሉ ስም",
+    "valueEn": "Full name",
+    "valueAm": "ሙሉ ስም"
+  },
+  {
+    "key": "booking.phone",
+    "section": "booking",
+    "labelEn": "Phone number",
+    "labelAm": "ስልክ ቁጥር",
+    "valueEn": "Phone number",
+    "valueAm": "ስልክ ቁጥር"
+  },
+  {
+    "key": "booking.email",
+    "section": "booking",
+    "labelEn": "Email (optional)",
+    "labelAm": "ኢሜይል (አማራጭ)",
+    "valueEn": "Email (optional)",
+    "valueAm": "ኢሜይል (አማራጭ)"
+  },
+  {
+    "key": "booking.service",
+    "section": "booking",
+    "labelEn": "Service",
+    "labelAm": "አገልግሎት",
+    "valueEn": "Service",
+    "valueAm": "አገልግሎት"
+  },
+  {
+    "key": "booking.date",
+    "section": "booking",
+    "labelEn": "Preferred date",
+    "labelAm": "ቀን",
+    "valueEn": "Preferred date",
+    "valueAm": "ቀን"
+  },
+  {
+    "key": "booking.time",
+    "section": "booking",
+    "labelEn": "Preferred time (Addis Ababa)",
+    "labelAm": "ሰዓት (አዲስ አበባ)",
+    "valueEn": "Preferred time (Addis Ababa)",
+    "valueAm": "ሰዓት (አዲስ አበባ)"
+  },
+  {
+    "key": "booking.notes",
+    "section": "booking",
+    "labelEn": "Scheduling notes (optional)",
+    "labelAm": "የቀጠሮ ማስታወሻ (አማራጭ)",
+    "valueEn": "Scheduling notes (optional)",
+    "valueAm": "የቀጠሮ ማስታወሻ (አማራጭ)"
+  },
+  {
+    "key": "booking.kicker",
+    "section": "booking",
+    "labelEn": "Appointments",
+    "labelAm": "ቀጠሮዎች",
+    "valueEn": "Appointments",
+    "valueAm": "ቀጠሮዎች"
+  },
+  {
+    "key": "booking.title",
+    "section": "booking",
+    "labelEn": "Plan your visit",
+    "labelAm": "ጉብኝትዎን ያቅዱ",
+    "valueEn": "Plan your visit",
+    "valueAm": "ጉብኝትዎን ያቅዱ"
+  },
+  {
+    "key": "booking.intro",
+    "section": "booking",
+    "labelEn": "Tell us when you’d like to come in. Our team will contact you to confirm your appointment.",
+    "labelAm": "መቼ መምጣት እንደሚፈልጉ ያሳውቁን። የክሊኒኩ ቡድን ቀጠሮዎን ለማረጋገጥ ያነጋግርዎታል።",
+    "valueEn": "Tell us when you’d like to come in. Our team will contact you to confirm your appointment.",
+    "valueAm": "መቼ መምጣት እንደሚፈልጉ ያሳውቁን። የክሊኒኩ ቡድን ቀጠሮዎን ለማረጋገጥ ያነጋግርዎታል።"
+  },
+  {
+    "key": "booking.timezone",
+    "section": "booking",
+    "labelEn": "Times are shown in Addis Ababa local time.",
+    "labelAm": "ሰዓቱ በአዲስ አበባ አቆጣጠር ነው።",
+    "valueEn": "Times are shown in Addis Ababa local time.",
+    "valueAm": "ሰዓቱ በአዲስ አበባ አቆጣጠር ነው።"
+  },
+  {
+    "key": "booking.privacy",
+    "section": "booking",
+    "labelEn": "Your request is visible to authorized clinic staff.",
+    "labelAm": "ጥያቄዎን የሚያዩት ፈቃድ ያላቸው የክሊኒኩ ሠራተኞች ናቸው።",
+    "valueEn": "Your request is visible to authorized clinic staff.",
+    "valueAm": "ጥያቄዎን የሚያዩት ፈቃድ ያላቸው የክሊኒኩ ሠራተኞች ናቸው።"
+  },
+  {
+    "key": "booking.select-service",
+    "section": "booking",
+    "labelEn": "Select a service",
+    "labelAm": "አገልግሎት ይምረጡ",
+    "valueEn": "Select a service",
+    "valueAm": "አገልግሎት ይምረጡ"
+  },
+  {
+    "key": "booking.notes-placeholder",
+    "section": "booking",
+    "labelEn": "Please omit medical details.",
+    "labelAm": "እባክዎ የጤና ዝርዝሮችን አያስገቡ።",
+    "valueEn": "Please omit medical details.",
+    "valueAm": "እባክዎ የጤና ዝርዝሮችን አያስገቡ።"
+  },
+  {
+    "key": "booking.validation",
+    "section": "booking",
+    "labelEn": "Check these fields and try again",
+    "labelAm": "እነዚህን መረጃዎች ያረጋግጡ እና ይድገሙ",
+    "valueEn": "Check these fields and try again",
+    "valueAm": "እነዚህን መረጃዎች ያረጋግጡ እና ይድገሙ"
+  },
+  {
+    "key": "booking.error",
+    "section": "booking",
+    "labelEn": "We couldn’t submit your request. Please try again.",
+    "labelAm": "ጥያቄዎን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "valueEn": "We couldn’t submit your request. Please try again.",
+    "valueAm": "ጥያቄዎን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+  },
+  {
+    "key": "booking.received",
+    "section": "booking",
+    "labelEn": "Request received",
+    "labelAm": "ጥያቄዎ ደርሶናል",
+    "valueEn": "Request received",
+    "valueAm": "ጥያቄዎ ደርሶናል"
+  },
+  {
+    "key": "booking.reference",
+    "section": "booking",
+    "labelEn": "Booking reference",
+    "labelAm": "የቀጠሮ መለያ",
+    "valueEn": "Booking reference",
+    "valueAm": "የቀጠሮ መለያ"
+  },
+  {
+    "key": "booking.pending",
+    "section": "booking",
+    "labelEn": "Awaiting confirmation",
+    "labelAm": "ማረጋገጫ በመጠባበቅ ላይ",
+    "valueEn": "Awaiting confirmation",
+    "valueAm": "ማረጋገጫ በመጠባበቅ ላይ"
+  },
+  {
+    "key": "booking.sending",
+    "section": "booking",
+    "labelEn": "Sending…",
+    "labelAm": "በመላክ ላይ…",
+    "valueEn": "Sending…",
+    "valueAm": "በመላክ ላይ…"
+  },
+  {
+    "key": "booking.submit",
+    "section": "booking",
+    "labelEn": "Request appointment",
+    "labelAm": "ቀጠሮ ይጠይቁ",
+    "valueEn": "Request appointment",
+    "valueAm": "ቀጠሮ ይጠይቁ"
+  },
+  {
+    "key": "navigation.services",
+    "section": "navigation",
+    "labelEn": "Services",
+    "labelAm": "አገልግሎቶች",
+    "valueEn": "Services",
+    "valueAm": "አገልግሎቶች"
+  },
+  {
+    "key": "navigation.standards",
+    "section": "navigation",
+    "labelEn": "Our approach",
+    "labelAm": "አሠራራችን",
+    "valueEn": "Our approach",
+    "valueAm": "አሠራራችን"
+  },
+  {
+    "key": "navigation.team",
+    "section": "navigation",
+    "labelEn": "Care team",
+    "labelAm": "የጤና ቡድን",
+    "valueEn": "Care team",
+    "valueAm": "የጤና ቡድን"
+  },
+  {
+    "key": "navigation.facilities",
+    "section": "navigation",
+    "labelEn": "Facilities",
+    "labelAm": "የክሊኒክ ክፍሎች",
+    "valueEn": "Facilities",
+    "valueAm": "የክሊኒክ ክፍሎች"
+  },
+  {
+    "key": "navigation.tips",
+    "section": "navigation",
+    "labelEn": "Health tips",
+    "labelAm": "የጤና ምክሮች",
+    "valueEn": "Health tips",
+    "valueAm": "የጤና ምክሮች"
+  },
+  {
+    "key": "navigation.contact",
+    "section": "navigation",
+    "labelEn": "Contact",
+    "labelAm": "አድራሻ",
+    "valueEn": "Contact",
+    "valueAm": "አድራሻ"
+  },
+  {
+    "key": "contact.hours-fallback",
+    "section": "contact",
+    "labelEn": "Hours to be confirmed",
+    "labelAm": "የሥራ ሰዓት በቅርቡ ይገለጻል",
+    "valueEn": "Hours to be confirmed",
+    "valueAm": "የሥራ ሰዓት በቅርቡ ይገለጻል"
+  },
+  {
+    "key": "hero.cta",
+    "section": "hero",
+    "labelEn": "Book appointment",
+    "labelAm": "ቀጠሮ ይያዙ",
+    "valueEn": "Book appointment",
+    "valueAm": "ቀጠሮ ይያዙ"
+  },
+  {
+    "key": "shared.loading",
+    "section": "shared",
+    "labelEn": "Loading…",
+    "labelAm": "በመጫን ላይ…",
+    "valueEn": "Loading…",
+    "valueAm": "በመጫን ላይ…"
+  },
+  {
+    "key": "shared.load-error",
+    "section": "shared",
+    "labelEn": "Unable to load this section.",
+    "labelAm": "ይህንን ክፍል መክፈት አልተቻለም።",
+    "valueEn": "Unable to load this section.",
+    "valueAm": "ይህንን ክፍል መክፈት አልተቻለም።"
+  },
+  {
+    "key": "shared.retry",
+    "section": "shared",
+    "labelEn": "Try again",
+    "labelAm": "እንደገና ይሞክሩ",
+    "valueEn": "Try again",
+    "valueAm": "እንደገና ይሞክሩ"
+  },
+  {
+    "key": "shared.empty",
+    "section": "shared",
+    "labelEn": "Nothing is available here yet.",
+    "labelAm": "በዚህ ክፍል ምንም አልተገኘም።",
+    "valueEn": "Nothing is available here yet.",
+    "valueAm": "በዚህ ክፍል ምንም አልተገኘም።"
+  },
+  {
+    "key": "navigation.skip",
+    "section": "navigation",
+    "labelEn": "Skip to main content",
+    "labelAm": "ወደ ዋናው ይዘት ይሂዱ",
+    "valueEn": "Skip to main content",
+    "valueAm": "ወደ ዋናው ይዘት ይሂዱ"
+  },
+  {
+    "key": "navigation.tagline",
+    "section": "navigation",
+    "labelEn": "Maternal & Child Health",
+    "labelAm": "የእናቶች እና ሕፃናት ጤና",
+    "valueEn": "Maternal & Child Health",
+    "valueAm": "የእናቶች እና ሕፃናት ጤና"
+  },
+  {
+    "key": "navigation.language",
+    "section": "navigation",
+    "labelEn": "Language",
+    "labelAm": "ቋንቋ",
+    "valueEn": "Language",
+    "valueAm": "ቋንቋ"
+  },
+  {
+    "key": "navigation.menu",
+    "section": "navigation",
+    "labelEn": "Navigation menu",
+    "labelAm": "የአሰሳ ምናሌ",
+    "valueEn": "Navigation menu",
+    "valueAm": "የአሰሳ ምናሌ"
+  },
+  {
+    "key": "hero.image-description",
+    "section": "hero",
+    "labelEn": "An Ethiopian mother cradling her newborn.",
+    "labelAm": "አራስ ልጇን የታቀፈች ኢትዮጵያዊት እናት።",
+    "valueEn": "An Ethiopian mother cradling her newborn.",
+    "valueAm": "አራስ ልጇን የታቀፈች ኢትዮጵያዊት እናት።"
+  },
+  {
+    "key": "hero.kicker",
+    "section": "hero",
+    "labelEn": "Maternal & child health · Addis Ababa",
+    "labelAm": "የእናቶች እና ሕፃናት ጤና · አዲስ አበባ",
+    "valueEn": "Maternal & child health · Addis Ababa",
+    "valueAm": "የእናቶች እና ሕፃናት ጤና · አዲስ አበባ"
+  },
+  {
+    "key": "hero.title",
+    "section": "hero",
+    "labelEn": "Care for mothers",
+    "labelAm": "የእናቶችና ሕፃናት",
+    "valueEn": "Care for mothers",
+    "valueAm": "የእናቶችና ሕፃናት"
+  },
+  {
+    "key": "hero.title-accent",
+    "section": "hero",
+    "labelEn": "and children",
+    "labelAm": "ጤና እንክብካቤ",
+    "valueEn": "and children",
+    "valueAm": "ጤና እንክብካቤ"
+  },
+  {
+    "key": "hero.subtitle",
+    "section": "hero",
+    "labelEn": "Compassionate care during pregnancy, after birth, and as your child grows, with guidance for the whole family.",
+    "labelAm": "በእርግዝና ወቅት፣ ከወሊድ በኋላ እና ልጅዎ እያደገ ሲሄድ ርኅራኄ ያለው እንክብካቤ እንሰጣለን። መላውን ቤተሰብም በምክርና በድጋፍ እናግዛለን።",
+    "valueEn": "Compassionate care during pregnancy, after birth, and as your child grows, with guidance for the whole family.",
+    "valueAm": "በእርግዝና ወቅት፣ ከወሊድ በኋላ እና ልጅዎ እያደገ ሲሄድ ርኅራኄ ያለው እንክብካቤ እንሰጣለን። መላውን ቤተሰብም በምክርና በድጋፍ እናግዛለን።"
+  },
+  {
+    "key": "hero.secondary-cta",
+    "section": "hero",
+    "labelEn": "Explore services",
+    "labelAm": "አገልግሎቶችን ይመልከቱ",
+    "valueEn": "Explore services",
+    "valueAm": "አገልግሎቶችን ይመልከቱ"
+  },
+  {
+    "key": "hero.privacy-badge",
+    "section": "hero",
+    "labelEn": "Private consultations",
+    "labelAm": "የግል ምክክር",
+    "valueEn": "Private consultations",
+    "valueAm": "የግል ምክክር"
+  },
+  {
+    "key": "hero.family-badge",
+    "section": "hero",
+    "labelEn": "Support for families",
+    "labelAm": "ለቤተሰቦች ድጋፍ",
+    "valueEn": "Support for families",
+    "valueAm": "ለቤተሰቦች ድጋፍ"
+  },
+  {
+    "key": "hero.resume",
+    "section": "hero",
+    "labelEn": "Resume illustration motion",
+    "labelAm": "የምስሉን እንቅስቃሴ ቀጥል",
+    "valueEn": "Resume illustration motion",
+    "valueAm": "የምስሉን እንቅስቃሴ ቀጥል"
+  },
+  {
+    "key": "hero.pause",
+    "section": "hero",
+    "labelEn": "Pause illustration motion",
+    "labelAm": "የምስሉን እንቅስቃሴ ለአፍታ አቁም",
+    "valueEn": "Pause illustration motion",
+    "valueAm": "የምስሉን እንቅስቃሴ ለአፍታ አቁም"
+  },
+  {
+    "key": "services.kicker",
+    "section": "services",
+    "labelEn": "Clinic services",
+    "labelAm": "የክሊኒኩ አገልግሎቶች",
+    "valueEn": "Clinic services",
+    "valueAm": "የክሊኒኩ አገልግሎቶች"
+  },
+  {
+    "key": "services.intro",
+    "section": "services",
+    "labelEn": "Find the right care for your next visit.",
+    "labelAm": "ለሚቀጥለው ጉብኝትዎ የሚስማማዎትን አገልግሎት ይምረጡ።",
+    "valueEn": "Find the right care for your next visit.",
+    "valueAm": "ለሚቀጥለው ጉብኝትዎ የሚስማማዎትን አገልግሎት ይምረጡ።"
+  },
+  {
+    "key": "services.title",
+    "section": "services",
+    "labelEn": "Care through every stage",
+    "labelAm": "በየደረጃው እንክብካቤ",
+    "valueEn": "Care through every stage",
+    "valueAm": "በየደረጃው እንክብካቤ"
+  },
+  {
+    "key": "services.all",
+    "section": "services",
+    "labelEn": "All services",
+    "labelAm": "ሁሉም አገልግሎቶች",
+    "valueEn": "All services",
+    "valueAm": "ሁሉም አገልግሎቶች"
+  },
+  {
+    "key": "services.minutes",
+    "section": "services",
+    "labelEn": "min",
+    "labelAm": "ደቂቃ",
+    "valueEn": "min",
+    "valueAm": "ደቂቃ"
+  },
+  {
+    "key": "services.cta",
+    "section": "services",
+    "labelEn": "Request visit",
+    "labelAm": "ቀጠሮ ይጠይቁ",
+    "valueEn": "Request visit",
+    "valueAm": "ቀጠሮ ይጠይቁ"
+  },
+  {
+    "key": "standards.title",
+    "section": "standards",
+    "labelEn": "What matters when you visit",
+    "labelAm": "በጉብኝትዎ ወቅት ቅድሚያ የምንሰጣቸው",
+    "valueEn": "What matters when you visit",
+    "valueAm": "በጉብኝትዎ ወቅት ቅድሚያ የምንሰጣቸው"
+  },
+  {
+    "key": "team.kicker",
+    "section": "team",
+    "labelEn": "Our care team",
+    "labelAm": "የጤና ቡድናችን",
+    "valueEn": "Our care team",
+    "valueAm": "የጤና ቡድናችን"
+  },
+  {
+    "key": "team.title",
+    "section": "team",
+    "labelEn": "Meet our specialists",
+    "labelAm": "ባለሙያዎቻችንን ይወቁ",
+    "valueEn": "Meet our specialists",
+    "valueAm": "ባለሙያዎቻችንን ይወቁ"
+  },
+  {
+    "key": "facilities.kicker",
+    "section": "facilities",
+    "labelEn": "At the clinic",
+    "labelAm": "በክሊኒኩ",
+    "valueEn": "At the clinic",
+    "valueAm": "በክሊኒኩ"
+  },
+  {
+    "key": "facilities.title",
+    "section": "facilities",
+    "labelEn": "Facilities & diagnostics",
+    "labelAm": "የክሊኒክ ክፍሎችና ምርመራዎች",
+    "valueEn": "Facilities & diagnostics",
+    "valueAm": "የክሊኒክ ክፍሎችና ምርመራዎች"
+  },
+  {
+    "key": "tips.title",
+    "section": "tips",
+    "labelEn": "Practical tips for your family",
+    "labelAm": "ተግባራዊ ምክሮች ለቤተሰብዎ",
+    "valueEn": "Practical tips for your family",
+    "valueAm": "ተግባራዊ ምክሮች ለቤተሰብዎ"
+  },
+  {
+    "key": "tips.read",
+    "section": "tips",
+    "labelEn": "Read article",
+    "labelAm": "ጽሑፉን ያንብቡ",
+    "valueEn": "Read article",
+    "valueAm": "ጽሑፉን ያንብቡ"
+  },
+  {
+    "key": "contact.hours-label",
+    "section": "contact",
+    "labelEn": "Clinic hours",
+    "labelAm": "የሥራ ሰዓት",
+    "valueEn": "Clinic hours",
+    "valueAm": "የሥራ ሰዓት"
+  },
+  {
+    "key": "contact.phone-label",
+    "section": "contact",
+    "labelEn": "Emergency contact",
+    "labelAm": "የአደጋ ጊዜ ስልክ",
+    "valueEn": "Emergency contact",
+    "valueAm": "የአደጋ ጊዜ ስልክ"
+  },
+  {
+    "key": "contact.emergency-guidance",
+    "section": "contact",
+    "labelEn": "For urgent care, go to the nearest emergency department.",
+    "labelAm": "ለአስቸኳይ ሕክምና ወደ ቅርብ የአደጋ ጊዜ ሕክምና ክፍል ይሂዱ።",
+    "valueEn": "For urgent care, go to the nearest emergency department.",
+    "valueAm": "ለአስቸኳይ ሕክምና ወደ ቅርብ የአደጋ ጊዜ ሕክምና ክፍል ይሂዱ።"
+  },
+  {
+    "key": "navigation.staff",
+    "section": "navigation",
+    "labelEn": "Staff sign-in",
+    "labelAm": "የሠራተኞች መግቢያ",
+    "valueEn": "Staff sign-in",
+    "valueAm": "የሠራተኞች መግቢያ"
+  },
+  {
+    "key": "standards.safety-title",
+    "section": "standards",
+    "labelEn": "Safety first",
+    "labelAm": "ደኅንነት ቅድሚያ",
+    "valueEn": "Safety first",
+    "valueAm": "ደኅንነት ቅድሚያ"
+  },
+  {
+    "key": "standards.safety-body",
+    "section": "standards",
+    "labelEn": "Safety first description",
+    "labelAm": "ደኅንነት ቅድሚያ መግለጫ",
+    "valueEn": "Care that respects your privacy and makes room for your questions.",
+    "valueAm": "ግላዊነትዎን የሚጠብቅ፣ ጥያቄዎችዎን የሚያስተናግድ እንክብካቤ።"
+  },
+  {
+    "key": "standards.cleanliness-title",
+    "section": "standards",
+    "labelEn": "Clean surroundings",
+    "labelAm": "ንጹሕ አካባቢ",
+    "valueEn": "Clean surroundings",
+    "valueAm": "ንጹሕ አካባቢ"
+  },
+  {
+    "key": "standards.cleanliness-body",
+    "section": "standards",
+    "labelEn": "Clean surroundings description",
+    "labelAm": "ንጹሕ አካባቢ መግለጫ",
+    "valueEn": "We prioritize hygiene in the spaces where mothers and children receive care.",
+    "valueAm": "እናቶችና ሕፃናት በሚታከሙበት ቦታ ለንጽሕና ቅድሚያ እንሰጣለን።"
+  },
+  {
+    "key": "standards.compassion-title",
+    "section": "standards",
+    "labelEn": "Compassionate care",
+    "labelAm": "ርኅራኄ ያለው እንክብካቤ",
+    "valueEn": "Compassionate care",
+    "valueAm": "ርኅራኄ ያለው እንክብካቤ"
+  },
+  {
+    "key": "standards.compassion-body",
+    "section": "standards",
+    "labelEn": "Compassionate care description",
+    "labelAm": "ርኅራኄ ያለው እንክብካቤ መግለጫ",
+    "valueEn": "Time to listen and explain your options in clear language.",
+    "valueAm": "እርስዎን ለማዳመጥ እና አማራጮችዎን በግልጽ ለማስረዳት ጊዜ እንሰጣለን።"
+  },
+  {
+    "key": "standards.family-title",
+    "section": "standards",
+    "labelEn": "Room for families",
+    "labelAm": "ለቤተሰቦች ምቹ አገልግሎት",
+    "valueEn": "Room for families",
+    "valueAm": "ለቤተሰቦች ምቹ አገልግሎት"
+  },
+  {
+    "key": "standards.family-body",
+    "section": "standards",
+    "labelEn": "Room for families description",
+    "labelAm": "ለቤተሰቦች ምቹ አገልግሎት መግለጫ",
+    "valueEn": "A welcoming visit for you, your child and the people who support you.",
+    "valueAm": "ለእርስዎ፣ ለልጅዎ እና ለሚደግፉዎት ሰዎች ምቹ አቀባበል።"
+  },
+  {
+    "key": "standards.kicker",
+    "section": "standards",
+    "labelEn": "Our approach",
+    "labelAm": "አሠራራችን",
+    "valueEn": "Our approach",
+    "valueAm": "አሠራራችን"
+  },
+  {
+    "key": "tips.kicker",
+    "section": "tips",
+    "labelEn": "Health tips",
+    "labelAm": "የጤና ምክሮች",
+    "valueEn": "Health tips",
+    "valueAm": "የጤና ምክሮች"
+  },
+  {
+    "key": "navigation.brand",
+    "section": "navigation",
+    "labelEn": "Clinic name",
+    "labelAm": "የክሊኒኩ ስም",
+    "valueEn": "Care MCH Center",
+    "valueAm": "ኬር የእናቶችና ሕፃናት ጤና ማዕከል"
+  },
+  {
+    "key": "navigation.page-title",
+    "section": "navigation",
+    "labelEn": "Browser tab title",
+    "labelAm": "የገጹ ርዕስ",
+    "valueEn": "Care MCH Center | Maternal & Child Health",
+    "valueAm": "ኬር የእናቶችና ሕፃናት ጤና ማዕከል"
+  },
+  {
+    "key": "navigation.english",
+    "section": "navigation",
+    "labelEn": "English toggle label",
+    "labelAm": "የእንግሊዝኛ ምልክት",
+    "valueEn": "EN",
+    "valueAm": "EN"
+  },
+  {
+    "key": "navigation.amharic",
+    "section": "navigation",
+    "labelEn": "Amharic toggle label",
+    "labelAm": "የአማርኛ ምልክት",
+    "valueEn": "አማ",
+    "valueAm": "አማ"
+  },
+  {
+    "key": "contact.address",
+    "section": "contact",
+    "labelEn": "Street address",
+    "labelAm": "የክሊኒኩ አድራሻ",
+    "valueEn": "Addis Ababa, Ethiopia",
+    "valueAm": "አዲስ አበባ፣ ኢትዮጵያ"
+  },
+  {
+    "key": "contact.hours",
+    "section": "contact",
+    "labelEn": "Opening hours",
+    "labelAm": "የመክፈቻ ሰዓት",
+    "valueEn": "",
+    "valueAm": ""
+  },
+  {
+    "key": "contact.phone",
+    "section": "contact",
+    "labelEn": "Emergency phone number",
+    "labelAm": "የአደጋ ጊዜ ስልክ ቁጥር",
+    "valueEn": "",
+    "valueAm": ""
+  },
+  {
+    "key": "contact.email",
+    "section": "contact",
+    "labelEn": "Clinic email address",
+    "labelAm": "የክሊኒኩ ኢሜይል አድራሻ",
+    "valueEn": "",
+    "valueAm": ""
+  },
+  {
+    "key": "contact.email-label",
+    "section": "contact",
+    "labelEn": "Email",
+    "labelAm": "ኢሜይል",
+    "valueEn": "Email",
+    "valueAm": "ኢሜይል"
+  },
+  {
+    "key": "booking.phone-placeholder",
+    "section": "booking",
+    "labelEn": "Phone example",
+    "labelAm": "የስልክ ምሳሌ",
+    "valueEn": "+251 9XX XXX XXX",
+    "valueAm": "+251 9XX XXX XXX"
+  },
+  {
+    "key": "category.maternal",
+    "section": "category",
+    "labelEn": "Maternal care",
+    "labelAm": "የእናቶች እንክብካቤ",
+    "valueEn": "Maternal care",
+    "valueAm": "የእናቶች እንክብካቤ"
+  },
+  {
+    "key": "category.child",
+    "section": "category",
+    "labelEn": "Child health",
+    "labelAm": "የሕፃናት ጤና",
+    "valueEn": "Child health",
+    "valueAm": "የሕፃናት ጤና"
+  },
+  {
+    "key": "category.family",
+    "section": "category",
+    "labelEn": "Family planning",
+    "labelAm": "የቤተሰብ ምጣኔ",
+    "valueEn": "Family planning",
+    "valueAm": "የቤተሰብ ምጣኔ"
+  },
+  {
+    "key": "team.example",
+    "section": "team",
+    "labelEn": "Example profile",
+    "labelAm": "የናሙና መገለጫ",
+    "valueEn": "Example profile",
+    "valueAm": "የናሙና መገለጫ"
+  },
+  {
+    "key": "facilities.example",
+    "section": "facilities",
+    "labelEn": "Example facility",
+    "labelAm": "የናሙና ክፍል",
+    "valueEn": "Example facility",
+    "valueAm": "የናሙና ክፍል"
+  }
+]
