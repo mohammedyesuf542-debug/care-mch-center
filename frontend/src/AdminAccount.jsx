@@ -3,41 +3,30 @@ import { ArrowRight, List, Pencil, UserPlus, UserRound } from 'lucide-react'
 import { Brand } from './Brand'
 import { api } from './api'
 
-const accountFields = [['fullName', 'Display name'], ['username', 'Username'], ['email', 'Email']]
-
 function UsernameField({ username }) {
   return <label>Username<input name="username" autoComplete="username" required minLength={3} maxLength={40}
     pattern={'[a-zA-Z0-9][a-zA-Z0-9._\\-]{2,39}'} defaultValue={username || ''} /></label>
 }
 
-function IdentityFields({ account = {} }) {
-  return accountFields.map(([name, label]) => <label key={name}>{label}
-    <input name={name} type={name === 'email' ? 'email' : 'text'} required
-      minLength={name === 'username' ? 3 : 1} maxLength={{ username: 40, email: 254, fullName: 100 }[name]}
-      pattern={name === 'username' ? '[a-zA-Z0-9][a-zA-Z0-9._\\-]{2,39}' : undefined}
-      autoComplete={{ fullName: 'name', username: 'username', email: 'email' }[name]}
-      defaultValue={account[name] || ''} />
-  </label>)
-}
-
 export function SignIn({ signIn }) {
+  const setup = /^\/admin\/setup\/?$/i.test(window.location.pathname)
   const [status, setStatus] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
 
   useEffect(() => {
+    if (!setup) return
     const controller = new AbortController()
     api('/auth/status', { signal: controller.signal }).then(setStatus).catch(failure => {
       if (!controller.signal.aborted) setError(failure.message)
     })
     return () => controller.abort()
-  }, [retry])
+  }, [retry, setup])
 
   async function submit(event) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
-    const setup = status.setupRequired
     setBusy(true)
     setError('')
     try {
@@ -57,20 +46,21 @@ export function SignIn({ signIn }) {
       <div className="staff-login-art" aria-hidden="true" />
       <div className="staff-login-card">
         <div className="staff-login-mark" aria-hidden="true"><UserRound size={24} /></div>
-        <h1>{status?.setupRequired ? 'Set up staff access' : 'Staff sign-in'}</h1>
+        <h1>{setup ? 'Set up staff access' : 'Staff sign-in'}</h1>
         {error && <p className="alert error" role="alert">{error}</p>}
-        {!status ? (error ? <button className="button outline" onClick={() => { setError(''); setRetry(value => value + 1) }}>Retry</button> :
-          <p role="status">Checking staff access…</p>) :
-          <form key={String(status.setupRequired)} onSubmit={submit}>
+        {setup && !status ? (error ? <button className="button outline" onClick={() => { setError(''); setRetry(value => value + 1) }}>Retry</button> :
+          <p role="status">Checking staff access…</p>) : setup && !status.setupRequired ?
+          <p>An administrator is already configured. <a href="/admin">Sign in</a>.</p> :
+          <form onSubmit={submit}>
             <fieldset className="account-fields" disabled={busy}>
-              {status.setupRequired ? <IdentityFields /> :
+              {setup ? <UsernameField /> :
                 <label>Username<input name="identifier" autoComplete="username" required maxLength={254} /></label>}
               <label>Password<input name="password" type="password" required maxLength={72}
-                minLength={status.setupRequired ? 12 : 1} autoComplete={status.setupRequired ? 'new-password' : 'current-password'} /></label>
-              {status.setupRequired && status.setupTokenRequired &&
-                <label>Setup code<input name="setupToken" type="password" required autoComplete="off" maxLength={512} /></label>}
+                minLength={setup ? 12 : 1} autoComplete={setup ? 'new-password' : 'current-password'} /></label>
+              {setup && status.setupTokenRequired &&
+                <label>One-time setup code<input name="setupToken" type="password" required autoComplete="off" maxLength={512} /></label>}
               <button className="button primary staff-login-submit" type="submit">
-                {busy ? 'Please wait…' : status.setupRequired ? 'Create administrator' : 'Sign in'}<ArrowRight size={17} />
+                {busy ? 'Please wait…' : setup ? 'Create administrator' : 'Sign in'}<ArrowRight size={17} />
               </button>
             </fieldset>
           </form>}

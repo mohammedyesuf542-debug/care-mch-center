@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path'
 import { createApp } from '../src/app.js'
 import { createDatabase } from '../src/database.js'
 
-const credentials = { email: 'qa@example.com', password: 'Test-only-password' }
+const credentials = { username: 'qa-admin', password: 'Test-only-password' }
 let db, server, base, token, service, booking
 const servicePayload = {
   titleEn: 'Antenatal care', titleAm: 'የቅድመ ወሊድ ክትትል', category: 'MATERNAL',
@@ -63,7 +63,7 @@ after(async () => {
 
 test('first administrator setup requires the configured code and closes after provisioning', async () => {
   assert.deepEqual(await request('/auth/status'), { setupRequired: true, setupTokenRequired: true, localPin: false })
-  const data = { ...credentials, username: 'qa-admin', fullName: 'QA Administrator' }
+  const data = credentials
   await request('/auth/setup', { method: 'POST', data, status: 403 })
   const result = await request('/auth/setup', { method: 'POST', data: { ...data, setupToken: process.env.ADMIN_SETUP_TOKEN }, status: 201 })
   assert.equal(result.user.username, data.username)

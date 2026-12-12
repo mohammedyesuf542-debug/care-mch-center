@@ -19,8 +19,8 @@ const loginInput = z.object({
 }).strict().refine(body => [body.identifier, body.username, body.email].filter(Boolean).length === 1, {
   message: 'Enter one username or email.', path: ['identifier']
 })
-const setupInput = z.object({ ...details, password: newPassword, setupToken: z.string().max(512).optional() }).strict()
 const accountProfile = { username: details.username, email: details.email.optional(), fullName: details.fullName.optional() }
+const setupInput = z.object({ ...accountProfile, password: newPassword, setupToken: z.string().max(512).optional() }).strict()
 const credentialInput = z.object({ ...accountProfile, currentPassword: password, newPassword: password.optional() }).strict()
 const staffInput = z.object({ ...accountProfile, password, currentPassword: password.optional() }).strict()
 const pin = /^[0-9]{4}$/
@@ -85,7 +85,8 @@ export function mountAuth(app, db, validate, limit) {
     const passwordHash = await bcrypt.hash(password, 12)
     const user = await db.$transaction(async tx => {
       if (await tx.adminUser.count({ where: { role: 'ADMIN' } })) return null
-      return tx.adminUser.create({ data: { id: 'clinic-initial-admin', ...account, passwordHash } })
+      return tx.adminUser.create({ data: { id: 'clinic-initial-admin', ...account,
+        fullName: account.fullName || account.username, email: account.email || randomUUID() + '@staff.invalid', passwordHash } })
     })
     if (!user) return res.status(409).json({ error: 'An administrator has already been configured.' })
     res.status(201).json(session(user))

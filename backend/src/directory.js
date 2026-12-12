@@ -32,7 +32,11 @@ export function mountDirectory(app, db, admin, validate) {
     const adminPath = '/api/admin/' + name
 
     app.get(path, async (_req, res) => {
-      res.json(await model.findMany({ where: publicWhere, orderBy }))
+      const records = await model.findMany({ where: publicWhere, orderBy })
+      if (production && name === 'doctors' && !records.length) {
+        return res.json(await model.findMany({ where: { isActive: true, id: { startsWith: 'demo-doctor-' } }, orderBy }))
+      }
+      res.json(records)
     })
     app.get(adminPath, admin, async (_req, res) => {
       res.json(await model.findMany({ orderBy }))

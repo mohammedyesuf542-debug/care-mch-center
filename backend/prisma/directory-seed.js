@@ -49,7 +49,7 @@ const facilities = [
   }
 ]
 
-export async function seedDirectory(tx) {
+export async function seedDoctorExamples(tx) {
   const oldNames = [["Dr. Selam Tesfaye","ዶ/ር ሰላም ተስፋዬ"],["Dr. Hana Bekele","ዶ/ር ሐና በቀለ"],["Meron Tadesse","ሜሮን ታደሰ"]]
   for (const [index, [nameEn, nameAm]] of oldNames.entries()) {
     const doctor = doctors[index]
@@ -58,9 +58,14 @@ export async function seedDirectory(tx) {
       data: { nameEn: doctor.nameEn, nameAm: doctor.nameAm }
     })
   }
-  for (const [model, entries] of [[tx.doctor, doctors], [tx.facility, facilities]]) {
-    for (const entry of entries) {
-      await model.upsert({ where: { id: entry.id }, update: {}, create: entry })
-    }
+  for (const entry of doctors) {
+    await tx.doctor.upsert({ where: { id: entry.id }, update: {}, create: entry })
+  }
+}
+
+export async function seedDirectory(tx) {
+  await seedDoctorExamples(tx)
+  for (const entry of facilities) {
+    await tx.facility.upsert({ where: { id: entry.id }, update: {}, create: entry })
   }
 }

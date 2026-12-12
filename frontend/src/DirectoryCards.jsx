@@ -1,5 +1,5 @@
 import { CatalogPhoto } from './CatalogPhoto'
-import { Building2, Stethoscope } from 'lucide-react'
+import { Building2, Stethoscope, UserRound } from 'lucide-react'
 
 export function DirectoryCards({ records, type, localize, t }) {
   const isTeam = type === 'doctors'
@@ -7,7 +7,10 @@ export function DirectoryCards({ records, type, localize, t }) {
 
   return <div className="cards directory-cards">
     {records.map(record => <article key={record.id} className="card directory-card">
-      <CatalogPhoto url={record.photoUrl} className={isTeam ? "profile-photo" : undefined} />
+      <CatalogPhoto url={record.photoUrl} className={isTeam ? 'profile-photo' : undefined}
+        fallback={isTeam ? <div className="catalog-photo profile-photo profile-placeholder" aria-hidden="true">
+          <UserRound size={54} strokeWidth={1.15} />
+        </div> : null} />
       <div className="directory-card-top">
         <span className="gem" aria-hidden="true"><Icon size={20} strokeWidth={1.65} /></span>
         {record.id.startsWith('demo-') && <span className="directory-sample">
