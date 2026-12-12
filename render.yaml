@@ -3,6 +3,8 @@ services:
     name: care-mch-center
     runtime: node
     rootDir: .
+    branch: main
+    autoDeployTrigger: checksPass
     plan: free
     buildCommand: npm run render:build
     startCommand: npm run render:start
@@ -12,6 +14,8 @@ services:
         value: production
       - key: NODE_VERSION
         value: "24.x"
+      - key: HOST
+        value: "0.0.0.0"
       - key: TRUST_PROXY_HOPS
         value: "1"
       - key: DATABASE_URL
@@ -19,4 +23,4 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: ADMIN_SETUP_TOKEN
-        sync: false
+        generateValue: true

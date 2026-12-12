@@ -10,7 +10,12 @@ const migrationUrl = postgres ? (process.env.DIRECT_DATABASE_URL || url) :
   process.platform === 'win32' && sqliteUrl.startsWith('file:///')
     ? 'file:' + fileURLToPath(sqliteUrl).replaceAll('\\', '/')
     : sqliteUrl
-if (databaseProvider(migrationUrl) !== databaseProvider(url)) {
+function databaseTarget(source: string) {
+  const connection = new URL(source)
+  return [decodeURIComponent(connection.pathname), connection.searchParams.get('schema') || 'public'].join('\0')
+}
+
+if (postgres && (databaseProvider(migrationUrl) !== 'postgresql' || databaseTarget(migrationUrl) !== databaseTarget(url))) {
   throw new Error('DIRECT_DATABASE_URL must point to the PostgreSQL database used by DATABASE_URL.')
 }
 
@@ -22,4 +27,3 @@ export default defineConfig({
   },
   datasource: { url: migrationUrl }
 })
-

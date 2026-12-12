@@ -15,8 +15,8 @@
     "db:migrate": "npm run db:migrate -w backend",
     "db:seed": "npm run db:seed -w backend",
     "test": "npm test -w backend",
-    "render:build": "npm ci --include=dev && npm run db:generate && npm run build",
-    "render:start": "npm run db:migrate && npm run db:seed && npm run start"
+    "render:build": "npm ci --include=dev && node backend/scripts/render-database.js check && npm run db:generate && npm run build",
+    "render:start": "node backend/scripts/render-database.js migrate && npm run db:seed && npm run start"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

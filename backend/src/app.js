@@ -57,7 +57,9 @@ export function createApp(db, { serveFrontend = false, frontendDirectory = built
   mountSiteContent(app, db, admin, validate)
   app.get('/api/health', async (_req, res) => {
     await db.$queryRaw`SELECT 1`
-    res.json({ status: 'ok' })
+    const commit = process.env.RENDER_GIT_COMMIT
+    if (commit && /^[0-9a-f]{7,40}$/i.test(commit)) res.set('X-Care-Release', commit)
+    res.set('Cache-Control', 'no-store').json({ status: 'ok' })
   })
   app.get('/api/services', async (_req, res) => {
     res.json(await db.service.findMany({ where: { isActive: true }, orderBy: serviceOrder }))
@@ -178,6 +180,3 @@ export function createApp(db, { serveFrontend = false, frontendDirectory = built
   })
   return app
 }
-
-
-

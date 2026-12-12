@@ -23,42 +23,21 @@ Review the staged files before committing. Both Prisma schemas and their migrati
 - **Neon.** Create a Free project. Open **Connect**, select your database and role, and copy the direct connection URL including the TLS options it supplies. Use that for `DATABASE_URL`. If you choose a pooled runtime URL, set the direct URL as `DIRECT_DATABASE_URL` for migrations. [Neon connection guide](https://neon.com/docs/connect/connect-from-any-app)
 - **Render Postgres.** Select **New → Postgres** and choose **Free**. Deploy the Web Service in the same Render region and set `DATABASE_URL` to the database's **Internal Database URL**. The free database expires after 30 days. [Render Postgres setup](https://render.com/docs/postgresql-creating-connecting) · [Free database limits](https://render.com/docs/free)
 
-## 3. Create the Render service
+## 3. Deploy from the Render Blueprint
 
-Select **New → Blueprint**, connect the GitHub repository, and choose the branch. The root `render.yaml` specifies a free Node service. Supply `DATABASE_URL` and `ADMIN_SETUP_TOKEN` when prompted. Render generates `JWT_SECRET`. For Render Postgres, make sure the Web Service and database share a region. You can specify its region in the Blueprint before connecting it or use the manual configuration below.
+Link the GitHub repository to a Render Blueprint using the root `render.yaml` on `main`. Provide the PostgreSQL connection URL as `DATABASE_URL`. The Blueprint sets the repository root, Node 24, production mode, listening address, build and start commands, and health path. It generates `JWT_SECRET` and `ADMIN_SETUP_TOKEN` for a new service and preserves existing secrets. When importing a service, use the existing Render service name in the Blueprint.
 
-To configure the service manually, use **New → Web Service**, select your repo and branch, choose **Node** and **Free**, and clear Root Directory so Render runs commands from the repository root. In an existing service, update the settings below and check the deployed branch contains these files.
-
-| Render setting | Value |
+| Blueprint setting | Value |
 | --- | --- |
-| Build Command | `npm run render:build` |
-| Start Command | `npm run render:start` |
-| Health Check Path | `/api/health` |
+| Branch | `main` |
+| Build | `npm run render:build` |
+| Start | `npm run render:start` |
+| Health check | `/api/health` |
+| Automatic deploy | After GitHub checks pass |
 
-Generate two distinct secrets. Use the first for `JWT_SECRET` if setting it manually, and the second for `ADMIN_SETUP_TOKEN`.
+The build installs Vite and Prisma with production mode enabled, validates the environment, generates the PostgreSQL ESM client, and builds React. Startup applies migrations and seeds defaults before launching Express. GitHub checks cover both fresh and schema-pushed PostgreSQL databases and the SQLite test suite. The Blueprint deploys after the checks succeed. [Render Blueprint reference](https://render.com/docs/blueprint-spec) · [Render deployment checks](https://render.com/docs/deploys)
 
-```powershell
-node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-```
-
-Set the variables in the service's **Environment** settings.
-
-| Variable | Value |
-| --- | --- |
-| `DATABASE_URL` | Your PostgreSQL connection string |
-| `JWT_SECRET` | First secret or the Blueprint-generated secret |
-| `ADMIN_SETUP_TOKEN` | Second secret, entered privately during initial staff setup |
-| `NODE_ENV` | `production` |
-| `NODE_VERSION` | `24.x` |
-| `TRUST_PROXY_HOPS` | `1` for the Render reverse proxy |
-| `DIRECT_DATABASE_URL` | Optional direct URL for migrations when the runtime URL is pooled |
-
-The build script runs `npm ci --include=dev && npm run db:generate && npm run build`. Keeping dev dependencies during installation provides both Vite and the Prisma CLI with `NODE_ENV=production`. The start script runs `npm run db:migrate && npm run db:seed && npm run start`, and the root start script launches the backend workspace.
-
-If an existing Render service still shows the old commands, set these values in its **Settings**, then choose **Manual Deploy → Clear build cache & deploy** once after pushing the changes. Keep the repository root as the service root. The source directories are `backend/src` and `frontend/src`.
-
-Render supplies the port. The start command applies pending migrations and runs the seed before launching the server. The production seed fills missing site-text defaults and initializes the catalog once. Edits, deletions and existing admin credentials survive later starts. The seed omits demo staff and appointments in production. [Render Blueprint reference](https://render.com/docs/blueprint-spec) · [Render deploy steps](https://render.com/docs/deploys)
+For a pooled runtime connection, set the direct connection as `DIRECT_DATABASE_URL`. Both URLs must point to the same PostgreSQL database and schema. Render supplies `PORT`.
 
 ### Optional separate frontend
 
@@ -66,7 +45,7 @@ For the single service, leave `CORS_ORIGIN` and `VITE_API_URL` blank. With a sep
 
 ## 4. Verify the live service
 
-1. Open `https://YOUR-SERVICE.onrender.com/api/health` and check for `{"status":"ok"}`.
+1. Open `https://YOUR-SERVICE.onrender.com/api/health` and check for `{"status":"ok"}`. The `X-Care-Release` header identifies the deployed commit when Render provides it.
 2. Open the homepage, switch EN/አማ, and submit a synthetic appointment. Check the reference on the booking receipt.
 3. Open `/admin`. On a new database, use the setup code to create the first admin and sign in. Check the appointment in the dashboard.
 4. Upload a test photo and publish a site-text edit. Verify both appear on the public site and persist after a redeploy.
@@ -91,4 +70,4 @@ Open `http://localhost:5173/` or `http://localhost:5173/admin`. Run `npm.cmd tes
 
 The root `prisma.config.ts` selects `backend/prisma/schema.postgresql.prisma` for PostgreSQL URLs and `backend/prisma/schema.prisma` for SQLite. Both generate the server client at `backend/generated/prisma/client.ts`. Use Node.js 24 on Render so the server can load the generated ESM TypeScript client.
 
-Run `npm run db:generate` and `npm run db:migrate` from the repository root. The latter uses the checked-in migration history. For a disposable database where you specifically want schema push, run `npx prisma db push --config prisma.config.ts` with that database's URL. Use a fresh PostgreSQL database for the first deployment. If Prisma reports P3005 for a database previously populated by schema push, inspect and baseline the existing database before running migrations. Preserve any existing data.
+Run `npm run db:generate` and `npm run db:migrate` from the repository root. The latter uses the checked-in migration history. For a disposable database where you specifically want schema push, run `npx prisma db push --config prisma.config.ts` with that database's URL. If a provider database was already initialized with schema push, startup records the baseline only when Prisma confirms an exact schema match. A mismatch stops startup and leaves existing data intact.

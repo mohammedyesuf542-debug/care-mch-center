@@ -1,0 +1,70 @@
+name: Verify Render deployment
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      matrix:
+        database: [fresh, schema-push]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: careqa
+          POSTGRES_PASSWORD: local-ci-password
+          POSTGRES_DB: careqa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U careqa -d careqa"
+          --health-interval 5s
+          --health-timeout 4s
+          --health-retries 12
+    env:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://careqa:local-ci-password@127.0.0.1:5432/careqa
+      JWT_SECRET: ci-only-throwaway-session-secret-00000000000000
+      ADMIN_SETUP_TOKEN: ci-only-throwaway-setup-code-00000000000000
+      PORT: "4000"
+      RENDER_GIT_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: npm
+      - run: npm run render:build
+      - name: Create the previous schema-push state
+        if: matrix.database == 'schema-push'
+        run: npm exec -- prisma db push --config prisma.config.ts
+      - name: Start production stack and verify routes
+        run: |
+          npm run render:start > render-verify.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat render-verify.log' EXIT
+          curl -fsS --retry 40 --retry-connrefused --retry-delay 2 --max-time 4 \
+            -D headers.txt http://127.0.0.1:4000/api/health
+          grep -iq "^x-care-release: $RENDER_GIT_COMMIT" headers.txt
+          curl -fsS http://127.0.0.1:4000/admin | grep -q '<div id="root">'
+          curl -fsS http://127.0.0.1:4000/api/services | grep -q 'titleEn'
+  sqlite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: npm
+      - run: npm ci --include=dev
+      - run: npm run db:generate
+      - run: npm test
