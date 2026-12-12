@@ -8,7 +8,7 @@ import helmet from 'helmet'
 import { rateLimit } from 'express-rate-limit'
 import { fileURLToPath } from 'node:url'
 import { extname } from 'node:path'
-import { databaseProvider, origins, production } from './config.js'
+import { databaseProvider, enforceHttps, origins } from './config.js'
 import { appointmentInput, serviceInput, statusInput, statuses, tipInput } from './validation.js'
 
 const transitions = { PENDING: ['CONFIRMED', 'CANCELLED'], CONFIRMED: ['COMPLETED', 'CANCELLED'] }
@@ -43,8 +43,8 @@ export function createApp(db, { serveFrontend = false, frontendDirectory = built
   const postgres = databaseProvider() === 'postgresql'
   const upstream = frontendApiOrigin()
   if (process.env.TRUST_PROXY_HOPS) app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS))
-  app.use(helmet({ strictTransportSecurity: production ? undefined : false,
-    contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'https:', ...upstream], connectSrc: ["'self'", ...upstream], upgradeInsecureRequests: production ? [] : null } } }))
+  app.use(helmet({ strictTransportSecurity: enforceHttps ? undefined : false,
+    contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'https:', ...upstream], connectSrc: ["'self'", ...upstream], upgradeInsecureRequests: enforceHttps ? [] : null } } }))
   app.use(['/api', '/uploads'], cors({ origin: (origin, callback) => callback(null, !origin || origins.includes(origin)) }))
   app.use('/api', express.json({ limit: '72kb' }))
   const limit = (max, minutes) => rateLimit({

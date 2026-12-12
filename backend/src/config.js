@@ -10,6 +10,11 @@ if (production && (!process.env.JWT_SECRET || Buffer.byteLength(jwtSecret) < 32)
 export const port = Number(process.env.PORT || 4000)
 export const origins = (process.env.CORS_ORIGIN || process.env.CORS_ORIGINS || (production ? '' :
   'http://localhost:5173,http://127.0.0.1:5173')).split(',').map(origin => origin.trim().replace(/\/+$/, '')).filter(Boolean)
+const appOrigin = process.env.APP_ORIGIN ? new URL(process.env.APP_ORIGIN) : null
+if (appOrigin && (!['http:', 'https:'].includes(appOrigin.protocol) || appOrigin.href !== appOrigin.origin + '/')) {
+  throw new Error('APP_ORIGIN must be an HTTP or HTTPS origin without a path.')
+}
+export const enforceHttps = production && appOrigin?.protocol !== 'http:'
 export const clinicZone = 'Africa/Addis_Ababa'
 export const sampleEmail = 'admin@caremch.com'
 export const samplePassword = 'CareMCH@2026'
