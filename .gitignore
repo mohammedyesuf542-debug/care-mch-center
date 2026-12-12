@@ -9,3 +9,4 @@ backend/uploads/
 !.env.example
 *.sqlite
 *.sqlite3
+backend/generated/

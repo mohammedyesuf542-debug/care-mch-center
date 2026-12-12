@@ -1,5 +1,8 @@
 generator client {
-  provider = "prisma-client-js"
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
 }
 
 datasource db {
@@ -128,4 +131,3 @@ model UploadedPhoto {
 model SeedState {
   key String @id
 }
-

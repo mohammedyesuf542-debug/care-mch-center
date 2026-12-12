@@ -2,9 +2,10 @@ services:
   - type: web
     name: care-mch-center
     runtime: node
+    rootDir: .
     plan: free
-    buildCommand: npm ci --include=dev && npm run db:generate && npm run build
-    startCommand: npm run db:migrate && npm run db:seed && npm start
+    buildCommand: npm run render:build
+    startCommand: npm run render:start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV

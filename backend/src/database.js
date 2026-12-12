@@ -1,8 +1,7 @@
-import { databaseProvider } from './config.js'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { databaseProvider, sqliteDatabaseUrl } from './database-config.js'
 import { PrismaLibSql } from '@prisma/adapter-libsql'
 import { PrismaPg } from '@prisma/adapter-pg'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '../generated/prisma/client.ts'
 
 export function createDatabase(source = process.env.DATABASE_URL) {
   const provider = databaseProvider(source)
@@ -13,9 +12,6 @@ export function createDatabase(source = process.env.DATABASE_URL) {
       connectionString: source, max: 4, connectionTimeoutMillis: 10000, idleTimeoutMillis: 20000
     }, { schema }) })
   }
-  const url = source.startsWith('file:./')
-    ? pathToFileURL(fileURLToPath(new URL('../' + source.slice('file:'.length), import.meta.url))).href
-    : source
-  return new PrismaClient({ adapter: new PrismaLibSql({ url }) })
+  return new PrismaClient({ adapter: new PrismaLibSql({ url: sqliteDatabaseUrl(source) }) })
 }
 export const db = createDatabase()

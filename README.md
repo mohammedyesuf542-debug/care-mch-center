@@ -44,7 +44,7 @@ The API test suite uses an isolated temporary SQLite database. The build can be 
 4. Run `npm.cmd run build`, then `npm.cmd start` behind an HTTPS reverse proxy. If using a reverse proxy, set `TRUST_PROXY_HOPS` to the actual trusted hop count and restrict direct access to the application port. Set `CORS_ORIGINS` only when the API needs to accept authorized cross-origin requests. The bundled website and API use the same origin.
 5. Run one API instance for the SQLite deployment. Restrict access to the database and backups, verify restore, and apply the clinic’s patient-data access and retention policies before receiving bookings. Rotate the JWT secret to invalidate existing tokens when replacing credentials.
 
-For PostgreSQL, set DATABASE_URL and rerun generation, migrations, and seed. Each provider has its own checked-in migration history. Existing local SQLite records stay in the local database.
+For PostgreSQL, set DATABASE_URL and rerun generation, migrations, and seed. The root Prisma config chooses the schema and migration history. Generate the ESM client before starting the server, including after switching providers. Existing local SQLite records stay in the local database.
 
 ## Project files
 
@@ -73,5 +73,3 @@ Use the Site Texts tab to publish English and Amharic copy, including the naviga
 In Care Team, Services, Facilities, and Health Tips, open an entry to edit its texts and photo. Upload JPEG, PNG, or WebP up to 5 MB or choose a preset or HTTPS photo URL. Uploads are verified and converted to WebP before storage in backend/uploads. Use UPLOAD_DIR to store the images on a persistent volume and back it up with the database. Save an empty Photo URL to clear the entry's photo.
 
 Use Staff account to change the display name, username, email, or password. The current password is required. Changes invalidate other sessions. Login accepts either the username or email. The demo seed provisions credentials only when no administrator exists. For an unseeded local account, stop the app and set SEED_DEMO=false before seeding or leave the database unseeded after migration. Open /admin to create the first account. Setup without a code is limited to localhost, and production requires the configured setup code for an empty account database.
-
-
