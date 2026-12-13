@@ -54,6 +54,24 @@ a { text-decoration: none; color: inherit; }
 .button.compact { min-height: 34px; padding: 4px 10px; font-size: .84rem; }
 .icon-button { display: inline-grid; place-items: center; border: 0; color: var(--ink); min-width: 42px; min-height: 42px; background: transparent; border-radius: 7px; }
 .icon-button:hover { background: var(--blush); }
+.public-site {
+  --cream: #fdf6f5;
+  --white: #fffdfb;
+  --rose: #cb8494;
+  --blush: #f0d8df;
+  --berry: #873e56;
+  --line: #ead9dd;
+  min-height: 100dvh;
+  background: #fdf6f5;
+  background-image: linear-gradient(#fff9f5aa, #fff9f5aa), url('/images/care-botanical-wallpaper.webp');
+  background-size: auto, 680px auto;
+}
+.public-site .site-header { background: #fff7f7f5; }
+.public-site .standards { background: #edf2edc9; }
+.public-site .facilities { background: #f0f4edc9; }
+.public-site .booking { background: #f4dce3bd; }
+.public-site footer { background: #f3dfe5db; }
+.public-site .card { box-shadow: 0 9px 28px #6e3b4a0a; }
 .menu-button { display: none; }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--berry); text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; font-weight: 780; }
 .eyebrow::before { content: ''; flex: none; width: 7px; height: 7px; background: var(--rose); transform: rotate(45deg); }
@@ -359,23 +377,35 @@ summary { font-size: .86rem; color: var(--teal); cursor: pointer; }
   .footer-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-  .hero-copy { min-height: auto; padding-block: 35px clamp(345px, 91vw, 490px); }
-  .hero h1 { font-size: clamp(3.15rem, 10vw, 5.25rem); margin-block: 16px 20px; }
-  html[lang=am] .hero h1 { font-size: clamp(2.4rem, 8vw, 4.1rem); }
-  .hero p { max-width: 420px; }
-  .hero-actions { margin-top: 21px; }
-  .hero-actions .button { padding-inline: 13px; }
-  .hero-trust { margin-top: 16px; gap: 6px; }
-  .hero-scene { background-position: 72% bottom; }
-  .hero::after {
-    background: linear-gradient(180deg, #faf7f5 10%, #faf7f5f7 32%, #f6ece6ed 43%, #f6ece68c 53%, #f6ece600 67%);
+  .hero-copy {
+    min-height: clamp(325px, 82vw, 470px);
+    padding-block: 24px;
   }
-  .hero-rocker { right: -6%; bottom: -3%; width: 112%; height: clamp(370px, 95vw, 520px); }
-  .hero-ornaments { inset: auto 0 0; width: 100%; height: clamp(345px, 87vw, 490px); }
-  .sparkle-one { left: 24%; }
-  .sparkle-three { left: 7%; }
+  .hero-copy > :not(.hero-motion) { max-width: 59%; }
+  .hero .eyebrow { font-size: clamp(.57rem, 1.8vw, .72rem); gap: 5px; letter-spacing: .07em; }
+  .hero h1 { font-size: clamp(1.85rem, 6.4vw, 3.8rem); margin-block: 12px; line-height: 1; }
+  html[lang=am] .hero h1 { font-size: clamp(1.25rem, 4.35vw, 2.75rem); line-height: 1.24; }
+  .hero p { font-size: clamp(.77rem, 2.45vw, 1rem); line-height: 1.55; }
+  .hero-actions { margin-top: 15px; gap: 6px; }
+  .hero-actions .button { padding: 6px 9px; min-height: 40px; font-size: clamp(.68rem, 2.2vw, .87rem); gap: 5px; }
+  .hero-actions svg { flex: none; width: 14px; height: 14px; }
+  .hero-trust { margin-top: 11px; gap: 4px; font-size: clamp(.63rem, 1.8vw, .77rem); }
+  .hero-trust span { padding: 3px 6px; }
+  .hero-trust svg { flex: none; width: 11px; height: 11px; }
+  .hero-scene { background-position: 65% center; }
+  .hero::after {
+    background: linear-gradient(90deg, #fff7f7 3%, #fff7f7fb 34%, #fff7f7e6 47%, #fff7f780 59%, #fff7f700 72%);
+  }
+  .hero-rocker { right: -11%; bottom: -2%; width: 67%; height: 93%; object-position: center; }
+  .hero-ornaments { inset: 0 0 0 auto; width: 51%; height: auto; }
+  .hero-motion { right: 8px; bottom: 9px; min-width: 38px; min-height: 38px; }
 }
-
+@media (max-width: 660px) {
+  .public-site .nav-shell .brand { min-width: 0; gap: 7px; }
+  .public-site .nav-shell .brand strong { font-size: .85rem; }
+  .public-site .nav-shell .brand small { font-size: .67rem; }
+  .public-site .nav-shell .brand-gem { width: 24px; height: 24px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

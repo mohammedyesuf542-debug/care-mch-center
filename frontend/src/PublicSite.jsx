@@ -177,7 +177,7 @@ export function PublicSite() {
     return empty && <p>{t('shared.empty')}</p>
   }
 
-  return <>
+  return <div className="public-site">
     <a className="skip" href="#main">{t('navigation.skip')}</a>
     <header className="site-header"><div className="shell nav-shell">
       <Brand name={t('navigation.brand')} clinic={t('navigation.tagline')} />
@@ -283,7 +283,7 @@ export function PublicSite() {
       <a className="staff-link" href="/admin">{t('navigation.staff')}</a>
     </div></footer>
     {article && <Article tip={article} localize={localize} t={t} close={() => setArticle(null)} />}
-  </>
+  </div>
 }
 
 
