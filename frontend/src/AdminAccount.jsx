@@ -91,7 +91,8 @@ export function Credentials({ request, signIn }) {
     return () => controller.abort()
   }, [request, view])
 
-  const selected = staff.find(account => account.id === selectedId)
+  const editableStaff = staff.filter(account => !account.isProtected)
+  const selected = editableStaff.find(account => account.id === selectedId)
   const passwordMin = localPin ? 4 : 12
 
   function open(next) {
@@ -146,7 +147,7 @@ export function Credentials({ request, signIn }) {
     {view === 'list' && <div className="staff-user-panel">
       <ul className="staff-list">{staff.map(user => <li key={user.id}>
         <strong>{user.username}</strong>
-        {user.isCurrent ? <span>Current account</span> :
+        {user.isProtected ? <span>Protected account</span> : user.isCurrent ? <span>Current account</span> :
           <button className="button outline compact" type="button" aria-label={'Delete ' + user.username}
             disabled={pending} onClick={() => { setRemoving(user); setFeedback(null) }}>Delete</button>}
       </li>)}</ul>
@@ -170,7 +171,7 @@ export function Credentials({ request, signIn }) {
     {view === 'edit' && <div className="staff-user-panel">
       <label>User to edit<select value={selectedId} onChange={event => setSelectedId(event.target.value)}>
         <option value="">Select a user</option>
-        {staff.map(user => <option key={user.id} value={user.id}>{user.username}{user.isCurrent ? ' (you)' : ''}</option>)}
+        {editableStaff.map(user => <option key={user.id} value={user.id}>{user.username}{user.isCurrent ? ' (you)' : ''}</option>)}
       </select></label>
       {selected && <form key={selected.id} onSubmit={event => submit(event, 'edit')}>
         <fieldset className="form-grid" disabled={pending}>

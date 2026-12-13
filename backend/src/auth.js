@@ -28,6 +28,9 @@ const loopback = address => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ad
 const allowLocalPin = req => !production && process.env.ALLOW_LOCAL_STAFF_PIN === 'true' &&
   loopback(req.ip) && loopback(req.socket.remoteAddress)
 const allowedNewPassword = (value, req) => value.length >= 12 || (allowLocalPin(req) && pin.test(value))
+const protectedUsername = 'care'
+const protectedError = { error: 'The care account is protected.' }
+const editableUsername = { OR: [{ username: null }, { username: { not: protectedUsername } }] }
 const publicAccount = { id: true, username: true, email: true, fullName: true, role: true }
 const digest = value => createHash('sha256').update(value).digest()
 export const setupToken = () => process.env.ADMIN_SETUP_TOKEN || ''
@@ -102,10 +105,11 @@ export function mountAuth(app, db, validate, limit) {
     const accounts = await db.adminUser.findMany({
       where: { role: 'ADMIN' }, select: publicAccount, orderBy: { username: 'asc' }
     })
-    res.json(accounts.map(({ id, username }) => ({ id, username, isCurrent: id === req.admin.id })))
+    res.json(accounts.map(({ id, username }) => ({ id, username, isCurrent: id === req.admin.id, isProtected: username === protectedUsername })))
   })
   app.delete('/api/auth/staff/:id', admin, limit(10, 15), async (req, res) => {
     const { id } = req.params
+    if (id === req.admin.id && req.admin.username === protectedUsername) return res.status(403).json(protectedError)
     if (id === req.admin.id) return res.status(409).json({ error: 'You cannot remove the account you are using.' })
 
     const result = await db.$transaction(async tx => {
@@ -114,9 +118,12 @@ export function mountAuth(app, db, validate, limit) {
         select: { id: true }
       })
       if (!actor) return null
-      return tx.adminUser.deleteMany({ where: { id, role: 'ADMIN' } })
+      const target = await tx.adminUser.findUnique({ where: { id }, select: { username: true } })
+      if (target?.username === protectedUsername) return { protected: true }
+      return tx.adminUser.deleteMany({ where: { id, role: 'ADMIN', ...editableUsername } })
     }, { isolationLevel: 'Serializable' })
     if (!result) return res.status(409).json({ error: 'The session changed. Sign in again.' })
+    if (result.protected) return res.status(403).json(protectedError)
     if (!result.count) return res.status(404).json({ error: 'Staff account not found.' })
     res.sendStatus(204)
   })
@@ -148,6 +155,8 @@ export function mountAuth(app, db, validate, limit) {
   app.patch('/api/auth/staff/:id', admin, limit(10, 15), validate(credentialInput), async (req, res) => {
     const { id } = req.params
     const { currentPassword, newPassword, username } = req.input
+    const target = await db.adminUser.findUnique({ where: { id }, select: { username: true } })
+    if (target?.username === protectedUsername) return res.status(403).json(protectedError)
     if (id === req.admin.id) return res.status(409).json({ error: 'Use your own sign-in settings to edit this account.' })
     const current = await db.adminUser.findUnique({ where: { id: req.admin.id } })
     if (current?.credentialVersion !== req.admin.credentialVersion ||
@@ -161,7 +170,7 @@ export function mountAuth(app, db, validate, limit) {
     const passwordHash = newPassword ? await bcrypt.hash(newPassword, 12) : undefined
     try {
       const user = await db.adminUser.update({
-        where: { id, role: 'ADMIN' },
+        where: { id, role: 'ADMIN', ...editableUsername },
         data: { username, passwordHash, credentialVersion: { increment: 1 } },
         select: { id: true, username: true }
       })
@@ -176,6 +185,7 @@ export function mountAuth(app, db, validate, limit) {
     res.json({ username, email, fullName })
   })
   app.put('/api/auth/credentials', admin, limit(10, 15), validate(credentialInput), async (req, res) => {
+    if (req.admin.username === protectedUsername) return res.status(403).json(protectedError)
     const { currentPassword, newPassword, ...account } = req.input
     const current = await db.adminUser.findUnique({ where: { id: req.admin.id } })
     if (!current || !await bcrypt.compare(currentPassword, current.passwordHash)) {
@@ -188,7 +198,7 @@ export function mountAuth(app, db, validate, limit) {
       return res.status(400).json({ error: 'Choose clinic credentials.' })
     }
     const result = await db.adminUser.updateMany({
-      where: { id: current.id, credentialVersion: req.admin.credentialVersion },
+      where: { id: current.id, credentialVersion: req.admin.credentialVersion, ...editableUsername },
       data: { ...account, ...(newPassword ? { passwordHash: await bcrypt.hash(newPassword, 12) } : {}),
         credentialVersion: { increment: 1 } }
     })

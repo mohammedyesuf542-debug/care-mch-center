@@ -284,6 +284,24 @@ test('creating staff requires an admin session, current password and unique cred
   assert.ok(!(await request(path, { auth: true })).some(account => account.id === staff.id))
 })
 
+test('care can sign in, and staff cannot edit or delete the account', async () => {
+  const path = '/auth/staff'
+  const data = { username: 'care', password: 'Protected QA staff password' }
+  const care = await request(path, { method: 'POST', data, auth: true, status: 201 })
+  const login = await request('/auth/login', { method: 'POST', data })
+  const accounts = await request(path, { auth: true })
+  assert.equal(accounts.find(account => account.id === care.id).isProtected, true)
+  assert.equal(accounts.find(account => account.isCurrent).isProtected, false)
+  await request(path + '/' + care.id, {
+    method: 'PATCH', data: { username: 'renamed-care', currentPassword: credentials.password }, auth: true, status: 403
+  })
+  await request(path + '/' + care.id, { method: 'DELETE', auth: true, status: 403 })
+  await request('/auth/credentials', {
+    method: 'PUT', data: { username: 'renamed-care', currentPassword: data.password }, auth: login.token, status: 403
+  })
+  assert.equal((await request('/auth/credentials', { auth: login.token })).username, 'care')
+})
+
 test('four-digit staff PINs require the local preview opt-in', async () => {
   const data = { username: 'local-pin-test', password: '4729', currentPassword: credentials.password }
   await request('/auth/staff', { method: 'POST', data, auth: true, status: 400 })
