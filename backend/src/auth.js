@@ -28,7 +28,6 @@ const loopback = address => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ad
 const allowLocalPin = req => !production && process.env.ALLOW_LOCAL_STAFF_PIN === 'true' &&
   loopback(req.ip) && loopback(req.socket.remoteAddress)
 const allowedNewPassword = (value, req) => value.length >= 12 || (allowLocalPin(req) && pin.test(value))
-const removeStaffInput = z.object({ currentPassword: password }).strict()
 const publicAccount = { id: true, username: true, email: true, fullName: true, role: true }
 const digest = value => createHash('sha256').update(value).digest()
 export const setupToken = () => process.env.ADMIN_SETUP_TOKEN || ''
@@ -105,15 +104,10 @@ export function mountAuth(app, db, validate, limit) {
     })
     res.json(accounts.map(({ id, username }) => ({ id, username, isCurrent: id === req.admin.id })))
   })
-  app.delete('/api/auth/staff/:id', admin, limit(10, 15), validate(removeStaffInput), async (req, res) => {
+  app.delete('/api/auth/staff/:id', admin, limit(10, 15), async (req, res) => {
     const { id } = req.params
     if (id === req.admin.id) return res.status(409).json({ error: 'You cannot remove the account you are using.' })
 
-    const current = await db.adminUser.findUnique({ where: { id: req.admin.id } })
-    if (current?.credentialVersion !== req.admin.credentialVersion ||
-      !await bcrypt.compare(req.input.currentPassword, current.passwordHash)) {
-      return res.status(403).json({ error: 'The current password is incorrect or the session changed.' })
-    }
     const result = await db.$transaction(async tx => {
       const actor = await tx.adminUser.findFirst({
         where: { id: req.admin.id, role: 'ADMIN', credentialVersion: req.admin.credentialVersion },

@@ -104,7 +104,7 @@ export function Credentials({ request, signIn }) {
   async function submit(event, action) {
     event.preventDefault()
     const form = event.currentTarget
-    const data = Object.fromEntries(new FormData(form))
+    const data = action === 'delete' ? undefined : Object.fromEntries(new FormData(form))
     setPending(true)
     setFeedback(null)
     try {
@@ -113,7 +113,7 @@ export function Credentials({ request, signIn }) {
         form.reset()
         setFeedback({ notice: user.username + ' was added.' })
       } else if (action === 'delete') {
-        await request('/auth/staff/' + encodeURIComponent(removing.id), { method: 'DELETE', data })
+        await request('/auth/staff/' + encodeURIComponent(removing.id), { method: 'DELETE' })
         setStaff(accounts => accounts.filter(account => account.id !== removing.id))
         setFeedback({ notice: removing.username + ' was deleted.' })
         setRemoving(null)
@@ -151,9 +151,8 @@ export function Credentials({ request, signIn }) {
             disabled={pending} onClick={() => { setRemoving(user); setFeedback(null) }}>Delete</button>}
       </li>)}</ul>
       {removing && <form key={removing.id} onSubmit={event => submit(event, 'delete')}>
-        <p>Delete <strong>{removing.username}</strong> and end their access?</p>
+        <p>Are you sure you want to delete <strong>{removing.username}</strong>?</p>
         <fieldset className="account-fields" disabled={pending}>
-          <CurrentPassword />
           <div className="row-actions">
             <button className="button outline" type="button" onClick={() => setRemoving(null)}>Cancel</button>
             <button className="button primary" type="submit">{pending ? 'Deleting…' : 'Delete user'}</button>

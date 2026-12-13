@@ -272,16 +272,14 @@ test('creating staff requires an admin session, current password and unique cred
   const ownId = accounts.find(account => account.isCurrent).id
   assert.ok(accounts.some(account => account.id === staff.id && !account.isCurrent))
   assert.ok(accounts.every(account => !('passwordHash' in account)))
-  const dataForDelete = { currentPassword }
   const changes = { username: 'edited-staff', newPassword: 'Updated QA staff password', currentPassword }
   await request(path + '/' + staff.id, { method: 'PATCH', data: changes, status: 401 })
   const edited = await request(path + '/' + staff.id, { method: 'PATCH', data: changes, auth: true })
   assert.equal(edited.username, changes.username)
   await request('/admin/dashboard', { auth: login.token, status: 401 })
-  await request(path + '/' + staff.id, { method: 'DELETE', data: dataForDelete, status: 401 })
-  await request(path + '/' + ownId, { method: 'DELETE', data: dataForDelete, auth: true, status: 409 })
-  await request(path + '/' + staff.id, { method: 'DELETE', data: { currentPassword: 'Wrong' }, auth: true, status: 403 })
-  await request(path + '/' + staff.id, { method: 'DELETE', data: dataForDelete, auth: true, status: 204 })
+  await request(path + '/' + staff.id, { method: 'DELETE', status: 401 })
+  await request(path + '/' + ownId, { method: 'DELETE', auth: true, status: 409 })
+  await request(path + '/' + staff.id, { method: 'DELETE', auth: true, status: 204 })
   await request('/admin/dashboard', { auth: login.token, status: 401 })
   assert.ok(!(await request(path, { auth: true })).some(account => account.id === staff.id))
 })
