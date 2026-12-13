@@ -1,6 +1,6 @@
 const doctors = [
   {
-    id: 'demo-doctor-maternal', displayOrder: 1,
+    id: 'demo-doctor-maternal', photoUrl: '/images/example-maternal.webp', displayOrder: 1,
     nameEn: 'Dr. X', nameAm: 'ዶ/ር ኤክስ',
     roleEn: 'Obstetrician & Gynecologist', roleAm: 'የጽንስና ማህፀን ሐኪም',
     specialtyEn: 'Pregnancy & maternal care', specialtyAm: 'የእርግዝናና የእናቶች እንክብካቤ',
@@ -8,7 +8,7 @@ const doctors = [
     bioAm: 'በቅድመ ወሊድ ክትትል፣ በወሊድ ዝግጅት እና በድኅረ ወሊድ እንክብካቤ ላይ ያተኩራሉ። በምክክር ወቅት ስለ ጥያቄዎችዎና ምርጫዎችዎ ለመነጋገር ጊዜ ይሰጣሉ።'
   },
   {
-    id: 'demo-doctor-pediatric', displayOrder: 2,
+    id: 'demo-doctor-pediatric', photoUrl: '/images/example-pediatric.webp', displayOrder: 2,
     nameEn: 'Dr. Y', nameAm: 'ዶ/ር ዋይ',
     roleEn: 'Pediatrician', roleAm: 'የሕፃናት ሐኪም',
     specialtyEn: 'Newborn & child health', specialtyAm: 'የአራሶችና የሕፃናት ጤና',
@@ -16,7 +16,7 @@ const doctors = [
     bioAm: 'በሕፃናት መደበኛ ምርመራ፣ በዕድገት ክትትል እና በመደበኛ የሕፃናት ክትባት ጥያቄዎች ላይ ቤተሰቦችን ይደግፋሉ።'
   },
   {
-    id: 'demo-doctor-family', displayOrder: 3,
+    id: 'demo-doctor-family', photoUrl: '/images/example-midwife.webp', displayOrder: 3,
     nameEn: 'Z', nameAm: 'ዜድ',
     roleEn: 'Midwife', roleAm: 'አዋላጅ ባለሙያ',
     specialtyEn: 'Postnatal & family support', specialtyAm: 'የድኅረ ወሊድና የቤተሰብ ድጋፍ',
@@ -60,6 +60,12 @@ export async function seedDoctorExamples(tx) {
   }
   for (const entry of doctors) {
     await tx.doctor.upsert({ where: { id: entry.id }, update: {}, create: entry })
+  }
+}
+
+export async function attachDoctorExamplePhotos(tx) {
+  for (const { id, nameEn, nameAm, photoUrl } of doctors) {
+    await tx.doctor.updateMany({ where: { id, nameEn, nameAm, photoUrl: null }, data: { photoUrl } })
   }
 }
 

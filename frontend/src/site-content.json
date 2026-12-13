@@ -766,5 +766,93 @@
     "labelAm": "የናሙና ክፍል",
     "valueEn": "Example facility",
     "valueAm": "የናሙና ክፍል"
+  },
+  {
+    "key": "navigation.home",
+    "section": "navigation",
+    "labelEn": "Home",
+    "labelAm": "መነሻ",
+    "valueEn": "Home",
+    "valueAm": "መነሻ"
+  },
+  {
+    "key": "navigation.about",
+    "section": "navigation",
+    "labelEn": "About Us",
+    "labelAm": "ስለ እኛ",
+    "valueEn": "About Us",
+    "valueAm": "ስለ እኛ"
+  },
+  {
+    "key": "about.kicker",
+    "section": "about",
+    "labelEn": "About Care MCH Center",
+    "labelAm": "ስለ ኬር የእናቶችና ሕፃናት ጤና ማዕከል",
+    "valueEn": "About Care MCH Center",
+    "valueAm": "ስለ ኬር የእናቶችና ሕፃናት ጤና ማዕከል"
+  },
+  {
+    "key": "about.title",
+    "section": "about",
+    "labelEn": "Care for every stage of family life",
+    "labelAm": "በእያንዳንዱ የቤተሰብ ሕይወት ደረጃ እንክብካቤ",
+    "valueEn": "Care for every stage of family life",
+    "valueAm": "በእያንዳንዱ የቤተሰብ ሕይወት ደረጃ እንክብካቤ"
+  },
+  {
+    "key": "about.description",
+    "section": "about",
+    "labelEn": "About Us description",
+    "labelAm": "ስለ እኛ መግለጫ",
+    "valueEn": "Care MCH Center supports mothers, children and families in Addis Ababa. Our team makes time to listen, answer your questions and help you plan your next visit.",
+    "valueAm": "ኬር የእናቶችና ሕፃናት ጤና ማዕከል በአዲስ አበባ እናቶችን፣ ሕፃናትንና ቤተሰቦችን ይደግፋል። የሕክምና ቡድናችን ጥያቄዎችዎን ያዳምጣል፣ መልስ ይሰጣል፣ ቀጣዩን ጉብኝትዎንም እንዲያቅዱ ያግዛል።"
+  },
+  {
+    "key": "contact.map-label",
+    "section": "contact",
+    "labelEn": "Open map",
+    "labelAm": "ካርታ ይክፈቱ",
+    "valueEn": "Open map",
+    "valueAm": "ካርታ ይክፈቱ"
+  },
+  {
+    "key": "contact.social-label",
+    "section": "contact",
+    "labelEn": "Follow us",
+    "labelAm": "ይከተሉን",
+    "valueEn": "Follow us",
+    "valueAm": "ይከተሉን"
+  },
+  {
+    "key": "contact.map",
+    "section": "contact",
+    "labelEn": "Google Maps link",
+    "labelAm": "የካርታ ሊንክ",
+    "valueEn": "https://www.google.com/maps/search/?api=1&query=Addis%20Ababa%2C%20Ethiopia",
+    "valueAm": "https://www.google.com/maps/search/?api=1&query=Addis%20Ababa%2C%20Ethiopia"
+  },
+  {
+    "key": "contact.telegram",
+    "section": "contact",
+    "labelEn": "Telegram link",
+    "labelAm": "የቴሌግራም ሊንክ",
+    "valueEn": "",
+    "valueAm": ""
+  },
+  {
+    "key": "contact.tiktok",
+    "section": "contact",
+    "labelEn": "TikTok link",
+    "labelAm": "የቲክቶክ ሊንክ",
+    "valueEn": "",
+    "valueAm": ""
+  },
+  {
+    "key": "contact.instagram",
+    "section": "contact",
+    "labelEn": "Instagram link",
+    "labelAm": "የኢንስታግራም ሊንክ",
+    "valueEn": "",
+    "valueAm": ""
   }
 ]

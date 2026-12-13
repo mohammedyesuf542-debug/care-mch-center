@@ -12,13 +12,21 @@ const create = edit.extend({
   labelAm: z.string().trim().min(1).max(120)
 }).strict()
 
-const optional = new Set(['contact.hours', 'contact.phone', 'contact.email'])
+const webLinks = new Set(['contact.map', 'contact.telegram', 'contact.tiktok', 'contact.instagram'])
+const optional = new Set(['contact.hours', 'contact.phone', 'contact.email', ...webLinks])
+function isHttpsLink(value) {
+  try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password }
+  catch { return false }
+}
 function contentInput(schema) {
   return schema.superRefine((entry, context) => {
     for (const field of ['valueEn', 'valueAm']) {
       const value = entry[field]
       if (defaultRows.has(entry.key) && !optional.has(entry.key) && !value) {
         context.addIssue({ code: 'custom', path: [field], message: 'Enter a value for this language.' })
+      }
+      if (webLinks.has(entry.key) && value && !isHttpsLink(value)) {
+        context.addIssue({ code: 'custom', path: [field], message: 'Enter a valid HTTPS link.' })
       }
       if (entry.key === 'contact.email' && value && !z.email().safeParse(value).success) {
         context.addIssue({ code: 'custom', path: [field], message: 'Enter a valid email address.' })

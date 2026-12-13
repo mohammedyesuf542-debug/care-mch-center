@@ -20,6 +20,11 @@ const standards = [
   [Baby, 'standards.family']
 ]
 
+function publicLink(value) {
+  try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password ? url.href : '' }
+  catch { return '' }
+}
+
 function Heading({ label, children, description }) {
   return <header className="section-heading"><span className="eyebrow">{label}</span><h2>{children}</h2>
     {description && <p>{description}</p>}</header>
@@ -160,6 +165,7 @@ export function PublicSite() {
   }, [reload])
 
   const nav = [
+    ['home', t('navigation.home')], ['about', t('navigation.about')],
     ['services', t('navigation.services')], ['standards', t('navigation.standards')],
     ['team', t('navigation.team')], ['facilities', t('navigation.facilities')],
     ['tips', t('navigation.tips')], ['contact', t('navigation.contact')]
@@ -167,7 +173,10 @@ export function PublicSite() {
   const address = t('contact.address')
   const hours = t('contact.hours') || t('contact.hours-fallback')
   const emergency = t('contact.phone')
-  const contactEmail = t('contact.email')
+  const contactEmail = t('contact.email', true)
+  const map = publicLink(t('contact.map', true))
+  const social = [['Telegram', 'telegram'], ['TikTok', 'tiktok'], ['Instagram', 'instagram']]
+    .map(([name, key]) => [name, publicLink(t('contact.' + key, true))]).filter(([, url]) => url)
   const services = catalog.services.filter(service => filter === 'all' || service.category === filter)
   const book = t('hero.cta')
 
@@ -195,7 +204,7 @@ export function PublicSite() {
       </div>
     </div></header>
     <main id="main">
-      <section className="hero" data-motion-paused={heroMotionPaused}>
+      <section id="home" className="hero" data-motion-paused={heroMotionPaused}>
         <div className="hero-scene">
           <img className="hero-rocker"
             src={import.meta.env.BASE_URL + 'images/eshururu-rocking.webp'}
@@ -223,6 +232,12 @@ export function PublicSite() {
             t('hero.pause')}>
           {heroMotionPaused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
         </button>
+      </section>
+      <section id="about" className="shell section about-section">
+        <div className="about-panel">
+          <Heading label={t('about.kicker')}>{t('about.title')}</Heading>
+          <p>{t('about.description')}</p>
+        </div>
       </section>
       <section id="services" className="shell section">
         <Heading label={t('services.kicker')} description={t('services.intro')}>{t('services.title')}</Heading>
@@ -274,12 +289,16 @@ export function PublicSite() {
       </section>
     </main>
     <footer id="contact"><div className="shell footer-grid">
-      <div><Brand name={t('navigation.brand')} clinic={t('navigation.tagline')} /><p className="footer-location"><MapPin size={17} />{address}</p></div>
+      <div><Brand name={t('navigation.brand')} clinic={t('navigation.tagline')} /><p className="footer-location"><MapPin size={17} />{address}</p>
+        {map && <p><a href={map} target="_blank" rel="noreferrer">{t('contact.map-label')} ↗</a></p>}</div>
       <div><strong>{t('contact.hours-label')}</strong><p><Clock3 size={17} />{hours}</p></div>
       <div><strong>{t('contact.phone-label')}</strong>
         <p><Phone size={17} />{emergency ? <a href={'tel:' + emergency.replace(/[^+\d]/g, '')}>{emergency}</a> :
           t('contact.emergency-guidance')}</p></div>
       {contactEmail && <div><strong>{t('contact.email-label')}</strong><p><a href={'mailto:' + contactEmail}>{contactEmail}</a></p></div>}
+      {social.length > 0 && <div><strong>{t('contact.social-label')}</strong><ul className="social-links">
+        {social.map(([label, url]) => <li key={label}><a href={url} target="_blank" rel="noreferrer">{label} ↗</a></li>)}
+      </ul></div>}
       <a className="staff-link" href="/admin">{t('navigation.staff')}</a>
     </div></footer>
     {article && <Article tip={article} localize={localize} t={t} close={() => setArticle(null)} />}

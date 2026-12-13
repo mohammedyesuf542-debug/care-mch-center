@@ -30,7 +30,10 @@ export function useSiteContent(am) {
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
-  return key => (records?.get(key) ?? fallback.get(key))?.[am ? 'valueAm' : 'valueEn'] ?? ''
+  return (key, shared = false) => {
+    const row = records?.get(key) ?? fallback.get(key)
+    return row?.[am ? 'valueAm' : 'valueEn'] || (shared ? row?.[am ? 'valueEn' : 'valueAm'] : '') || ''
+  }
 }
 
 

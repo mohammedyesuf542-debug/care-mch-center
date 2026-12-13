@@ -2,7 +2,7 @@ import { parse } from 'dotenv'
 import { existsSync, readFileSync } from 'node:fs'
 import siteDefaults from '../../frontend/src/site-content.json' with { type: 'json' }
 import bcrypt from 'bcryptjs'
-import { seedDirectory, seedDoctorExamples } from './directory-seed.js'
+import { attachDoctorExamplePhotos, seedDirectory, seedDoctorExamples } from './directory-seed.js'
 import { db } from '../src/database.js'
 import { databaseProvider, production, sampleEmail, samplePassword } from '../src/config.js'
 
@@ -61,6 +61,10 @@ try {
       if (!doctorExamples) {
         if (!await tx.doctor.count()) await seedDoctorExamples(tx)
         await tx.seedState.create({ data: { key: 'doctor-examples-v1' } })
+      }
+      if (!await tx.seedState.findUnique({ where: { key: 'doctor-example-photos-v1' } })) {
+        await attachDoctorExamplePhotos(tx)
+        await tx.seedState.create({ data: { key: 'doctor-example-photos-v1' } })
       }
       const initialized = await tx.seedState.findUnique({ where: { key: 'public-catalog-v1' } })
       if (initialized) return

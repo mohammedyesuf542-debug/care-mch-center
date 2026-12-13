@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
 
+const contactExamples = {
+  'contact.email': 'hello@example.com',
+  'contact.map': 'https://www.google.com/maps/search/?api=1&query=Addis+Ababa',
+  'contact.telegram': 'https://t.me/YourClinic',
+  'contact.tiktok': 'https://www.tiktok.com/@YourClinic',
+  'contact.instagram': 'https://www.instagram.com/YourClinic/'
+}
 function TextEditor({ entry, request, update }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -23,11 +30,12 @@ function TextEditor({ entry, request, update }) {
       setBusy(false)
     }
   }
+  const example = contactExamples[entry.key]
   return <form className="editor site-text-row" onSubmit={save}>
     <h3>{entry.labelEn}</h3><p lang="am">{entry.labelAm}</p>
     <fieldset className="form-grid" disabled={busy}>
-      <label>English<textarea name="valueEn" lang="en" defaultValue={entry.valueEn} maxLength={3000} rows={2} /></label>
-      <label>አማርኛ<textarea name="valueAm" lang="am" defaultValue={entry.valueAm} maxLength={3000} rows={2} /></label>
+      <label>English<textarea name="valueEn" lang="en" defaultValue={entry.valueEn} placeholder={example} maxLength={3000} rows={2} /></label>
+      <label>አማርኛ<textarea name="valueAm" lang="am" defaultValue={entry.valueAm} placeholder={example} maxLength={3000} rows={2} /></label>
     </fieldset>
     <div className="row-actions"><button className="button primary compact" disabled={busy}>{busy ? 'Publishing…' : 'Publish text'}</button>
       {message && <span className="site-text-success" role="status">{message}</span>}
@@ -37,12 +45,12 @@ function TextEditor({ entry, request, update }) {
 }
 
 const sectionNames = { hero: 'Hero', navigation: 'Navigation & clinic name', booking: 'Booking & receipts',
-  contact: 'Contact', services: 'Services', standards: 'Care standards', team: 'Care team', facilities: 'Facilities',
+  about: 'About Us', contact: 'Contact & social links', services: 'Services', standards: 'Care standards', team: 'Care team', facilities: 'Facilities',
   tips: 'Health tips', category: 'Category labels', shared: 'Shared messages' }
 
-export function SiteTexts({ request }) {
+export function SiteTexts({ request, initialSection = 'hero' }) {
   const [records, setRecords] = useState(null)
-  const [section, setSection] = useState('hero')
+  const [section, setSection] = useState(initialSection)
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
   useEffect(() => {

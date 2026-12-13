@@ -11,6 +11,7 @@ const sessionKey = 'care-admin-token'
 const tabs = [
   ['appointments', 'Appointments', CalendarDays], ['services', 'Services', HeartPulse],
   ['doctors', 'Care team', Stethoscope], ['facilities', 'Facilities', Building2], ['health-tips', 'Health tips', Newspaper],
+  ['about', 'About Us', FileText], ['contact', 'Contact & links', FileText],
   ['site-texts', 'Site Texts (EN / አማ)', FileText], ['account', 'Staff account', UserRound]
 ]
 const statusNames = { PENDING: 'Pending', CONFIRMED: 'Confirmed', COMPLETED: 'Completed', CANCELLED: 'Cancelled' }
@@ -351,7 +352,8 @@ export function Admin() {
         <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}><Icon size={16} />{label}</button>)}</nav>
       {tab === 'appointments' ? <Appointments request={request} changed={changed} /> :
         tab === 'account' ? <Credentials request={request} signIn={signIn} /> :
-        tab === 'site-texts' ? <SiteTexts request={request} /> :
+        ['site-texts', 'about', 'contact'].includes(tab) ?
+          <SiteTexts key={tab} request={request} initialSection={tab === 'site-texts' ? 'hero' : tab} /> :
         <Catalog key={tab} type={tab} request={request} changed={changed} />}
     </main>
   </div>
