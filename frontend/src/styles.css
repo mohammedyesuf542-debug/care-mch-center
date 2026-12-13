@@ -61,17 +61,27 @@ a { text-decoration: none; color: inherit; }
   --blush: #f0d8df;
   --berry: #873e56;
   --line: #ead9dd;
+  --clinic-texture: url('/images/care-swaddle-wallpaper.webp');
   min-height: 100dvh;
-  background: #fdf6f5;
-  background-image: linear-gradient(#fff9f5aa, #fff9f5aa), url('/images/care-botanical-wallpaper.webp');
-  background-size: auto, 680px auto;
+  background: linear-gradient(#fff7f252, #fff7f252),
+    #fdf3ef var(--clinic-texture) center top / max(100%, 760px) auto repeat-y;
 }
-.public-site .site-header { background: #fff7f7f5; }
-.public-site .standards { background: #edf2edc9; }
-.public-site .facilities { background: #f0f4edc9; }
-.public-site .booking { background: #f4dce3bd; }
-.public-site footer { background: #f3dfe5db; }
+.public-site .site-header { background: #fff7f6eb; }
+.public-site .standards { background: #ecf2ee70; }
+.public-site .facilities { background: #f1f4ee70; }
+.public-site .booking { background: #f4dce37a; }
+.public-site footer { background: #f3dfe580; }
 .public-site .card { box-shadow: 0 9px 28px #6e3b4a0a; }
+.public-site .hero::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: var(--clinic-texture) center top / max(100%, 760px) auto repeat-y;
+  mask-image: linear-gradient(90deg, #000 8%, #000c 35%, transparent 66%);
+  opacity: .7;
+  pointer-events: none;
+}
 .menu-button { display: none; }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--berry); text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; font-weight: 780; }
 .eyebrow::before { content: ''; flex: none; width: 7px; height: 7px; background: var(--rose); transform: rotate(45deg); }
